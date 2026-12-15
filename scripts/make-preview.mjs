@@ -3,7 +3,7 @@
 // folder or host that serves plain files (a shared preview link, a zip
 // opened locally). The real site keeps its clean /en/games/ URLs.
 //   npm run build && node scripts/make-preview.mjs
-import { cpSync, readFileSync, writeFileSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { cpSync, readFileSync, writeFileSync, rmSync, readdirSync, statSync, renameSync } from 'node:fs';
 import { join, relative, dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -12,6 +12,8 @@ const dist = join(root, 'dist');
 const out = join(root, 'preview');
 rmSync(out, { recursive: true, force: true });
 cpSync(dist, out, { recursive: true });
+// Some hosts reserve names starting with "_": serve the build's files from assets/.
+renameSync(join(out, '_astro'), join(out, 'assets'));
 
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const files = walk(out);
@@ -30,16 +32,16 @@ let changed = 0;
 for (const file of files) {
   const from = relative(out, dirname(file)).split('\\').join('/');
   if (file.endsWith('.html')) {
-    let s = readFileSync(file, 'utf8');
+    let s = readFileSync(file, 'utf8').replace(/\/_astro\//g, '/assets/');
     s = s.replace(/\b(href|src)="([^"]*)"/g, (m, attr, url) => (INTERNAL.test(url) ? `${attr}="${rel(from, url)}"` : m));
     s = s.replace(/"url":"(\/[^"]*)"/g, (m, url) => `"url":"${rel(from, url)}"`);
     // No service worker in the preview (shared previews don't allow one).
     s = s.replace(/navigator\.serviceWorker\.register\('\/sw\.js'\)/g, "Promise.resolve()");
     writeFileSync(file, s);
     changed++;
-  } else if (file.endsWith('.js') && file.includes('_astro')) {
+  } else if (file.endsWith('.js') && file.includes('/assets/')) {
     // Vite's preload helper joins "/" with "_astro/…"; make it relative to the chunk.
-    const s = readFileSync(file, 'utf8').replace(/function\(e\)\{return`\/`\+e\}/g, 'function(e){return new URL(`../`+e,import.meta.url).href}');
+    const s = readFileSync(file, 'utf8').replace(/_astro\//g, 'assets/').replace(/function\(e\)\{return`\/`\+e\}/g, 'function(e){return new URL(`../`+e,import.meta.url).href}');
     writeFileSync(file, s);
   } else if (file.endsWith('.css')) {
     const s = readFileSync(file, 'utf8').replace(/url\((\/[^)]+)\)/g, (m, url) => `url(${rel(from, url)})`);
