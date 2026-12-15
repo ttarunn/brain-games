@@ -59,6 +59,43 @@ export function initGameShell(shell: HTMLElement): RoundController | undefined {
     progress,
   });
 
+  // ---- slow, interrupted and offline connections -------------------------
+  // Fetch the game's code before the tap when the connection allows: once the
+  // page has loaded and the phone is idle, or as soon as a finger or focus
+  // lands on Play. With Data Saver or a 2G connection only the touch counts.
+  let warmed = false;
+  const warm = () => {
+    if (warmed || !registration) return;
+    warmed = true;
+    registration.load().catch(() => (warmed = false));
+  };
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const frugal = !!connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? '');
+  if (!frugal) {
+    const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 4000 }) : setTimeout(cb, 1500));
+    if (document.readyState === 'complete') idle(warm);
+    else addEventListener('load', () => idle(warm), { once: true });
+  }
+  const playBtn = $<HTMLButtonElement>('[data-play]');
+  for (const type of ['pointerdown', 'focus']) playBtn.addEventListener(type, warm, { once: true, passive: true });
+
+  // A slow load says so after a few seconds; an error says when the phone is
+  // offline, and the game retries on its own when the connection returns.
+  const loadingText = $<HTMLElement>('[data-loading-text]');
+  const errorText = $<HTMLElement>('[data-error] p');
+  let slowTimer = 0;
+  controller.onState((state) => {
+    clearTimeout(slowTimer);
+    if (state === 'loading') {
+      loadingText.textContent = t('loading');
+      slowTimer = window.setTimeout(() => (loadingText.textContent = t('loadingSlow')), 6000);
+    }
+    if (state === 'error') errorText.textContent = t(navigator.onLine ? 'errorText' : 'errorOffline');
+  });
+  addEventListener('online', () => {
+    if (controller.state === 'error') void controller.start();
+  });
+
   shell.dataset.enhanced = 'true';
   shell.dataset.standIn = String(!!registration?.standIn);
   let inerted: Element[] = [];

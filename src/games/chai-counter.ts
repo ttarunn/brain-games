@@ -10,8 +10,12 @@
 // Orders are read out to screen readers and shown as icons plus words.
 import { defineGame, type GameContext, type GameInstance } from './framework';
 import { button, clampLevel, createClock, createSound, el, paceFactor, pick, playLevel, shuffle, stepLevel } from './kit';
-import './kit.css';
-import './chai-counter.css';
+import kitCss from './kit.css?inline';
+import chaiCounterCss from './chai-counter.css?inline';
+import { addStyles } from './styles';
+
+addStyles('kit', kitCss);
+addStyles('chai-counter', chaiCounterCss);
 
 type Size = 'small' | 'large';
 export interface Order {

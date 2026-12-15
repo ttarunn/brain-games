@@ -78,6 +78,7 @@ test('robots.txt allows crawling and names the sitemap', () => {
 test('every page has one h1, and sharing metadata whose image exists', () => {
   for (const p of pages) {
     expect(p.html.match(/<h1[\s>]/g)?.length ?? 0, p.path).toBe(1);
+    if (p.path === '/offline/') continue; // service-worker fallback, never shared or indexed
     const image = meta(p, 'og:image');
     expect(image, p.path).toMatch(new RegExp(`^${SITE}/og/(hi|en)/.+\\.png$`));
     expect(existsSync(join(dist, image.slice(SITE.length))), `${p.path}: ${image}`).toBe(true);

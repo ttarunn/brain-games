@@ -46,8 +46,10 @@ const ogLocaleAlternates = locales.filter((l) => l !== locale && alternates[l]).
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    {info.script === 'Deva' && (
+    {info.script === 'Deva' ? (
       <link rel="preload" href="/fonts/baloo2-deva-600.woff2" as="font" type="font/woff2" crossorigin />
+    ) : (
+      <link rel="preload" href="/fonts/baloo2-latin-600.woff2" as="font" type="font/woff2" crossorigin />
     )}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
@@ -73,6 +75,11 @@ const ogLocaleAlternates = locales.filter((l) => l !== locale && alternates[l]).
         if (p.reducedMotion) document.documentElement.dataset.motion = 'reduce';
         if (p.largeText) document.documentElement.dataset.text = 'large';
       } catch (e) {}
+    </script>
+    <script is:inline>
+      // Offline support for repeat visits (public/sw.js). Registered after load
+      // so it never competes with the first page for a slow connection.
+      if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
     </script>
     {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
   </head>

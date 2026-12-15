@@ -57,12 +57,13 @@ const config = {
       <button type="button" class="btn btn-primary play" data-play aria-label={t('home.play', { game: text.name })}>
         {t('shell.play')}
       </button>
+      <p class="rotate-hint">{t('shell.rotateHint')}</p>
       <noscript><p class="noscript">{t('shell.noscript')}</p></noscript>
     </div>
 
     <div class="view view-loading" data-view="loading" data-loading tabindex="-1" role="status">
       <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
-      <p>{t('shell.loading')}</p>
+      <p data-loading-text>{t('shell.loading')}</p>
     </div>
 
     <div class="view view-error" data-view="error" data-error>
@@ -176,6 +177,10 @@ const config = {
   .play { min-height: 56px; min-width: 60%; font-size: var(--text-md); }
   .game-shell:not([data-enhanced]) .play { display: none; }
   .noscript { margin: 0; }
+
+  /* Only on short, sideways screens: boards fit best held upright. */
+  .rotate-hint { display: none; margin: 0; color: var(--ink-soft); font-size: var(--text-sm); text-align: center; }
+  @media (orientation: landscape) and (max-height: 540px) { .rotate-hint { display: block; } }
 
   /* Loading */
   .view-loading { padding: var(--s8) var(--s4); text-align: center; outline: none; }

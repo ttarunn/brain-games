@@ -181,7 +181,10 @@
       "one": "{count} round played this visit",
       "other": "{count} rounds played this visit"
     },
-    "leaveResults": "Back to the start"
+    "leaveResults": "Back to the start",
+    "rotateHint": "Tip: boards are bigger with your phone held upright.",
+    "loadingSlow": "Still loading. Your connection seems slow; the game will start as soon as it arrives.",
+    "errorOffline": "You seem to be offline. The game will load by itself when you reconnect."
   },
   "ad": {
     "label": "Advertisement",
@@ -230,5 +233,13 @@
       "q": "Do these games improve memory or intelligence?",
       "a": "We don't claim that. The games are for fun and practice. They don't measure or improve memory or intelligence, and they aren't a medical test."
     }
+  },
+  "offline": {
+    "title": "You're offline",
+    "text": "This page isn't saved on your phone yet. Pages and games you have opened before still work without a connection.",
+    "saved": "Saved on this phone",
+    "none": "Nothing is saved yet. Open a game while you have a connection and it will be here next time.",
+    "retry": "Try again",
+    "home": "Go to the home page"
   }
 }

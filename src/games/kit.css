@@ -39,3 +39,10 @@
 .g-tile.is-missed { border-style: dotted; border-width: 3px; }
 .g-tile[disabled] { cursor: default; }
 .g-mark { font-size: 0.75rem; color: var(--ink-soft); }
+
+/* Phones held sideways: use the width, keep boards within the short height. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .g { max-width: 44rem; }
+  .g-grid, .g-grid.cols-4 { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
+  .g-status { min-height: 0; margin: var(--s2) 0; }
+}

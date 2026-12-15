@@ -1,0 +1,81 @@
+---
+// Shown by the service worker (public/sw.js) when a page isn't saved and
+// there is no connection. Bilingual, like "/", and never indexed. It lists
+// the game pages already saved on this phone, which still work offline.
+import '../styles/base.css';
+import Diamond from '../components/Diamond.astro';
+import { locales, localeInfo, localePath } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+
+const site = Astro.site ?? new URL('https://example.com');
+const blocks = locales.map((l) => ({ locale: l, t: useTranslations(l), info: localeInfo[l] }));
+const tHi = useTranslations('hi');
+const tEn = useTranslations('en');
+---
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{`${tHi('offline.title')} | ${tEn('offline.title')}`}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={new URL('/offline/', site).href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
+  </head>
+  <body>
+    <main id="main" class="container offline">
+      <div class="mark"><Diamond size={56} /></div>
+      {blocks.map(({ locale, t, info }) => (
+        <section class="block" lang={info.htmlLang} data-lang={locale}>
+          {locale === 'hi' ? <h1>{t('offline.title')}</h1> : <h2 class="h1-secondary">{t('offline.title')}</h2>}
+          <p>{t('offline.text')}</p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" data-reload>{t('offline.retry')}</button>
+            <a class="btn" href={localePath(locale)}>{t('offline.home')}</a>
+          </div>
+          <h3>{t('offline.saved')}</h3>
+          <ul class="saved" data-saved={locale}></ul>
+          <p class="none" data-none={locale}>{t('offline.none')}</p>
+        </section>
+      ))}
+    </main>
+    <script is:inline>
+      document.querySelectorAll('[data-reload]').forEach(function (b) { b.addEventListener('click', function () { location.reload(); }); });
+      // List saved game pages, newest last, with the title each page had.
+      if (window.caches) caches.keys().then(function (keys) {
+        var name = keys.filter(function (k) { return k.indexOf('pages-') === 0; })[0];
+        if (!name) return;
+        return caches.open(name).then(function (cache) { return cache.keys().then(function (reqs) {
+          return Promise.all(reqs.map(function (r) {
+            var m = new URL(r.url).pathname.match(/^\/(hi|en)\/games\/([^/]+)\/$/);
+            if (!m) return null;
+            return cache.match(r).then(function (res) { return res.text(); }).then(function (html) {
+              var t = (html.match(/<title>([^<|]*)/) || [])[1] || m[2];
+              return { lang: m[1], href: m[0], name: t.split(':')[0].trim() };
+            });
+          }));
+        }); });
+      }).then(function (items) {
+        (items || []).filter(Boolean).forEach(function (it) {
+          var ul = document.querySelector('[data-saved="' + it.lang + '"]');
+          var li = document.createElement('li'); var a = document.createElement('a');
+          a.href = it.href; a.textContent = it.name; li.appendChild(a); ul.appendChild(li);
+          document.querySelector('[data-none="' + it.lang + '"]').hidden = true;
+        });
+      }).catch(function () {});
+    </script>
+  </body>
+</html>
+
+<style>
+  .offline { max-width: 28rem; padding-top: var(--s8); padding-bottom: var(--s12); }
+  .mark { color: var(--action); display: flex; justify-content: center; margin-bottom: var(--s4); }
+  .block { padding: var(--s4); border: 1px solid var(--rule); border-radius: var(--radius); margin-bottom: var(--s4); }
+  .h1-secondary { font-size: var(--text-lg); }
+  .actions { display: grid; gap: var(--s3); margin: var(--s4) 0; }
+  h3 { font-size: var(--text-base); margin: var(--s4) 0 var(--s2); }
+  .saved { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
+  .saved a { display: flex; align-items: center; min-height: var(--tap); padding: 0 var(--s3); border: 1px solid var(--rule); border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; }
+  .none { color: var(--ink-soft); font-size: var(--text-sm); }
+</style>

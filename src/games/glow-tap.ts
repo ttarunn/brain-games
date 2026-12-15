@@ -7,7 +7,10 @@
 //   plays a soft tone), ctx.progress, ctx.complete, and pause/resume/destroy.
 // Fully playable with touch, keyboard and a screen reader.
 import { defineGame, type GameContext, type GameInstance } from './framework';
-import './glow-tap.css';
+import glowTapCss from './glow-tap.css?inline';
+import { addStyles } from './styles';
+
+addStyles('glow-tap', glowTapCss);
 
 const TARGETS = { relaxed: 5, standard: 6, brisk: 8 } as const;
 const CELLS = { relaxed: 6, standard: 6, brisk: 9 } as const;

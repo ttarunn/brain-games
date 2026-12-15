@@ -16,3 +16,12 @@
 .g:not(.is-still) .es-pad.is-lit { transform: scale(1.04); }
 /* Correct pad after a miss: dashed ring. */
 .es-pad.is-answer { outline: 4px dashed var(--ink); outline-offset: 3px; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  /* The one-line instruction is on the start screen and behind "?". */
+  .es .g-sub { display: none; }
+  .es-pads { max-width: max(calc(100dvh - 190px), 140px); margin-inline: auto; gap: var(--s2); }
+  .es-pads.pads-5, .es-pads.pads-6 { max-width: max(calc((100dvh - 190px) * 1.5), 216px); }
+  .es-pad { min-height: 64px; }
+  .es-banner { font-size: var(--text-lg); margin-bottom: var(--s1); min-height: 0; }
+}

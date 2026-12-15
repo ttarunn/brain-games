@@ -12,8 +12,12 @@
 // Keyboard: number keys 1–6 press pads; Tab + Enter also work.
 import { defineGame, type GameContext, type GameInstance } from './framework';
 import { button, clampLevel, createClock, createSound, el, paceFactor, playLevel, stepLevel } from './kit';
-import './kit.css';
-import './echo-steps.css';
+import kitCss from './kit.css?inline';
+import echoStepsCss from './echo-steps.css?inline';
+import { addStyles } from './styles';
+
+addStyles('kit', kitCss);
+addStyles('echo-steps', echoStepsCss);
 
 const LEVELS = [
   { pads: 4, start: 3, stepMs: 800, rhythm: false },

@@ -11,8 +11,12 @@
 // Note: grids stop at 6×6 so cells stay at least 48px on a 360px phone.
 import { defineGame, type GameContext, type GameInstance } from './framework';
 import { button, clampLevel, createClock, createSound, el, paceFactor, playLevel, stepLevel } from './kit';
-import './kit.css';
-import './hidden-route.css';
+import kitCss from './kit.css?inline';
+import hiddenRouteCss from './hidden-route.css?inline';
+import { addStyles } from './styles';
+
+addStyles('kit', kitCss);
+addStyles('hidden-route', hiddenRouteCss);
 
 const LEVELS = [
   { size: 4, length: 4, minTurns: 1, viewMs: 4000 },

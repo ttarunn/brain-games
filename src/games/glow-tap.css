@@ -15,3 +15,8 @@
 /* A miss: dashed outline for a moment. No shaking, no red. */
 .glow-tap-target.is-miss { border-style: dashed; border-color: var(--ink-soft); }
 @keyframes glow-tap-pulse { 50% { transform: scale(0.92); } }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .glow-tap { max-width: max(calc((100dvh - 150px) * 1.5), 15rem); }
+  .glow-tap-prompt { margin: var(--s2) 0; }
+}

@@ -12,8 +12,12 @@
 // items sit in a 3×3 grid that refreshes every few seconds.
 import { defineGame, type GameContext, type GameInstance } from './framework';
 import { button, clampLevel, createClock, createSound, el, paceFactor, pick, playLevel, stepLevel } from './kit';
-import './kit.css';
-import './focus-filter.css';
+import kitCss from './kit.css?inline';
+import focusFilterCss from './focus-filter.css?inline';
+import { addStyles } from './styles';
+
+addStyles('kit', kitCss);
+addStyles('focus-filter', focusFilterCss);
 
 export const SHAPES = ['circle', 'square', 'triangle', 'diamond'] as const;
 export const FILLS = ['solid', 'striped', 'dotted', 'outline'] as const;

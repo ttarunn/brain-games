@@ -15,3 +15,8 @@
 .hr-cell.is-answer { border: 3px dashed var(--ink); }
 .hr-cell.is-wrong { border: 3px dotted var(--ink-soft); }
 .hr-cell.is-wrong::after { content: '✗'; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .hr-grid { max-width: max(calc(100dvh - 170px), calc(var(--size, 4) * 50px)); margin-inline: auto; }
+  .hr-banner { font-size: var(--text-md); margin-bottom: var(--s1); }
+}

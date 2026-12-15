@@ -11,8 +11,12 @@
 import { defineGame, type GameContext, type GameInstance } from './framework';
 import { button, clampLevel, createClock, createSound, el, paceFactor, playLevel, shuffle, stepLevel } from './kit';
 import { familyOf, iconSvg, ITEM_IDS } from './icons';
-import './kit.css';
-import './memory-market.css';
+import kitCss from './kit.css?inline';
+import memoryMarketCss from './memory-market.css?inline';
+import { addStyles } from './styles';
+
+addStyles('kit', kitCss);
+addStyles('memory-market', memoryMarketCss);
 
 const LEVELS = [
   { list: 3, stall: 9, viewMs: 6000, similar: false },

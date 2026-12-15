@@ -7,6 +7,9 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [['list']],
   use: {
+    // Tests control the network with page.route(), which a service worker
+    // would bypass. tests/e2e/offline.spec.ts turns it back on.
+    serviceWorkers: 'block',
     baseURL: 'http://localhost:4321',
     ...devices['Pixel 5'],
     viewport: { width: 360, height: 800 },

@@ -23,7 +23,10 @@ import {
   type Puzzle,
   type Step,
 } from './number-bazaar-engine';
-import './number-bazaar.css';
+import numberBazaarCss from './number-bazaar.css?inline';
+import { addStyles } from './styles';
+
+addStyles('number-bazaar', numberBazaarCss);
 
 const BRISK_SECONDS = 60;
 const SYMBOL: Record<Op, string> = { '+': '+', '-': '−', '*': '×', '/': '÷' };

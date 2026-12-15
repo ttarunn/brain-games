@@ -29,6 +29,11 @@ const blocks = locales.map((l) => ({ locale: l, t: useTranslations(l), info: loc
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
+    <script is:inline>
+      // Offline support for repeat visits (public/sw.js). Registered after load
+      // so it never competes with the first page for a slow connection.
+      if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={tHi('site.name')} />
     <meta property="og:title" content={title} />
