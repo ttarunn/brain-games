@@ -1,0 +1,34 @@
+{
+  "memory": {
+    "name": "Memory",
+    "intro": "Memory games ask you to hold something in mind for a short while, then use it: a shopping list, a sequence of steps, a route, or an order that keeps changing. Rounds are short, there is no sign-up, and every game can be played without sound."
+  },
+  "attention": {
+    "name": "Attention",
+    "intro": "Attention games are about noticing: picking out targets, spotting the odd one, finding what changed or judging how many. Nothing flashes, distractions never cost points, and you can slow the pace or switch off motion at any time."
+  },
+  "pattern": {
+    "name": "Pattern reasoning",
+    "intro": "Pattern games ask you to work out a rule and use it: finish a sequence, sort cards when the rule changes, or put events in order. Most puzzles have no timer, and each answer can show the rule behind it."
+  },
+  "logic": {
+    "name": "Logic",
+    "intro": "Logic games are untimed puzzles with exactly one solution. You reach it step by step from clues, number hints, switches or weighings. Hints are free, and there is no penalty for using them."
+  },
+  "spatial": {
+    "name": "Spatial",
+    "intro": "Spatial games are about shapes and space: recognising a turned shape, completing a symmetrical design, fitting pieces into an outline or following directions in your head. Optional buttons help you turn shapes while you learn."
+  },
+  "planning": {
+    "name": "Planning",
+    "intro": "Planning games ask you to think a few moves ahead: guide a piece under a movement rule, slide tiles into place or reorder train carriages. Undo is unlimited, so you can try ideas freely and learn from each attempt."
+  },
+  "numbers": {
+    "name": "Numbers",
+    "intro": "Number games are about mental arithmetic with everyday amounts: combine cards to reach a target price or pay the exact amount from a small purse. Every target can be reached, and you can undo any step."
+  },
+  "words": {
+    "name": "Words",
+    "intro": "Word games ask you to find words hidden in a small grid of letters. Hindi and English each have their own word lists chosen for that language, so neither version is a translation of the other."
+  }
+}

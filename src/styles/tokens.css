@@ -1,0 +1,68 @@
+/* Kite paper design tokens. Contrast ratios are noted where text sits on a
+   colour; every pair was checked against WCAG 2.2 AA. */
+:root {
+  /* Base */
+  --paper: #ffffff;
+  --ink: #1e2440;            /* 15.2:1 on paper */
+  --ink-soft: #4a5068;       /* 8.0:1 on paper */
+  --rule: #c9ced6;           /* borders between layers */
+  --action: #0b6e6b;         /* primary buttons and links; white text 6.1:1 */
+  --action-strong: #08514f;  /* pressed and hover */
+  --action-tint: #d7f0ee;    /* selected chips; ink 12.7:1 */
+  --marigold: #f2a900;       /* celebration fills only, never text; ink on it 7.6:1 */
+  --error: #b3261e;          /* form and loading errors only, never wrong answers */
+  --focus: #1f6fb2;          /* 5.3:1 on paper */
+
+  /* Ads: this grey is reserved for ad frames. No other component may use it. */
+  --ad-surface: #eef0f3;
+  --ad-label: #5f6673;       /* 5.1:1 on ad-surface */
+
+  /* Skill groups: strong colour for icons and borders, tint for backgrounds.
+     Text on a tint is always --ink (11.7:1 or better). */
+  --memory: #6b3fa0;    --memory-tint: #ece3f6;
+  --attention: #c2185b; --attention-tint: #fadadd;
+  --pattern: #7a5600;   --pattern-tint: #fff1c7;
+  --logic: #1f6fb2;     --logic-tint: #dceaf7;
+  --spatial: #a4441c;   --spatial-tint: #fde8c8;
+  --planning: #2e7d45;  --planning-tint: #e3f1e6;
+  --numbers: #5b6b12;   --numbers-tint: #eef2d6;
+  --words: #2b3a8c;     --words-tint: #e4e8f7;
+
+  /* Type */
+  --font-heading: 'Baloo 2', system-ui, 'Noto Sans Devanagari', sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  --text-sm: 0.875rem;   /* 14px, captions only */
+  --text-base: 1rem;     /* 16px */
+  --text-md: 1.25rem;    /* 20px */
+  --text-lg: 1.5rem;     /* 24px */
+  --text-xl: 1.875rem;   /* 30px */
+  --text-2xl: 2.25rem;   /* 36px, h1 on wide screens */
+  --leading: 1.5;
+
+  /* Spacing (4px base) */
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem;
+  --s6: 1.5rem; --s8: 2rem; --s12: 3rem;
+
+  /* Shape */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --pill: 999px;
+  --tap: 48px;
+  --header-h: 56px;
+  --content-max: 40rem;
+  --wide-max: 72rem;
+
+  /* Motion */
+  --dur-fast: 100ms;
+  --dur: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Devanagari reads smaller at the same size and needs room for vowel signs. */
+:lang(hi) {
+  --text-base: 1.0625rem; /* 17px */
+  --leading: 1.65;
+}
+
+/* Player setting: larger text. */
+html[data-text='large'] { font-size: 112.5%; }

@@ -1,0 +1,133 @@
+@import './tokens.css';
+@import './fonts.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading);
+  overflow-wrap: break-word;
+}
+img, svg { display: block; max-width: 100%; }
+button, input, select { font: inherit; color: inherit; }
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 var(--s3);
+  text-wrap: balance;
+}
+h1 { font-size: var(--text-xl); }
+h2 { font-size: var(--text-lg); margin-top: var(--s8); }
+h3 { font-size: var(--text-md); }
+@media (min-width: 960px) { h1 { font-size: var(--text-2xl); } }
+p { margin: 0 0 var(--s4); max-width: 70ch; }
+
+a { color: var(--action); text-underline-offset: 0.15em; }
+a:hover { color: var(--action-strong); }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute; left: var(--s2); top: -100px; z-index: 100;
+  background: var(--ink); color: var(--paper);
+  padding: var(--s3) var(--s4); border-radius: var(--radius-sm);
+}
+.skip-link:focus { top: var(--s2); color: var(--paper); }
+
+/* Layout */
+.container { width: 100%; max-width: var(--wide-max); margin: 0 auto; padding: 0 var(--s4); }
+.readable { max-width: var(--content-max); }
+main { padding-bottom: var(--s12); }
+.section { margin-top: var(--s8); }
+.section > h2:first-child { margin-top: 0; }
+
+/* Buttons. Primary = teal with white text; secondary = outline.
+   Ads never use these styles, and these never use the ad grey. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: var(--tap); padding: var(--s2) var(--s6);
+  border-radius: var(--pill); border: 2px solid var(--action);
+  font-weight: 600; text-decoration: none; cursor: pointer;
+  background: var(--paper); color: var(--action);
+  transition: background var(--dur-fast) var(--ease-out);
+  touch-action: manipulation;
+}
+.btn:hover { color: var(--action-strong); border-color: var(--action-strong); }
+.btn-primary { background: var(--action); color: #fff; }
+.btn-primary:hover { background: var(--action-strong); color: #fff; }
+.btn-block { width: 100%; }
+.btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+/* Skill colour scopes: set --skill and --skill-tint for a subtree. */
+.skill-memory    { --skill: var(--memory);    --skill-tint: var(--memory-tint); }
+.skill-attention { --skill: var(--attention); --skill-tint: var(--attention-tint); }
+.skill-pattern   { --skill: var(--pattern);   --skill-tint: var(--pattern-tint); }
+.skill-logic     { --skill: var(--logic);     --skill-tint: var(--logic-tint); }
+.skill-spatial   { --skill: var(--spatial);   --skill-tint: var(--spatial-tint); }
+.skill-planning  { --skill: var(--planning);  --skill-tint: var(--planning-tint); }
+.skill-numbers   { --skill: var(--numbers);   --skill-tint: var(--numbers-tint); }
+.skill-words     { --skill: var(--words);     --skill-tint: var(--words-tint); }
+
+/* Card grid: 2 columns on phones, 3 at 600px, 4 at 960px. */
+.card-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: var(--s3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 600px) { .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); } }
+
+/* Long-form text on info pages. */
+.prose { max-width: var(--content-max); }
+.prose h2 { font-size: var(--text-md); margin-top: var(--s6); }
+.prose ul, .prose ol { padding-left: var(--s6); margin: 0 0 var(--s4); }
+.prose li { margin-bottom: var(--s2); }
+.prose table { border-collapse: collapse; width: 100%; margin-bottom: var(--s4); font-size: var(--text-sm); }
+.prose th, .prose td { text-align: left; border-bottom: 1px solid var(--rule); padding: var(--s2); vertical-align: top; }
+
+/* Ad slots are global so the game state can hide every one of them. */
+.ad-slot {
+  margin: var(--s12) 0;          /* at least 48px from any control */
+  padding: var(--s3);
+  background: var(--ad-surface);
+  border: 1px dashed var(--ad-label);
+  border-radius: var(--radius-sm);
+  contain: layout paint;
+}
+.ad-slot-label {
+  display: block; margin: 0 0 var(--s2);
+  font-size: var(--text-sm); color: var(--ad-label);
+}
+.ad-slot-frame {
+  display: grid; place-items: center;
+  color: var(--ad-label); font-size: var(--text-sm);
+}
+/* While a round is active (or paused) no ad is shown or loaded. */
+html[data-game-state='playing'] .ad-slot,
+html[data-game-state='paused'] .ad-slot { display: none !important; }
+
+/* Reduced motion: from the device setting or the on-site switch. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-motion='reduce'] *::after {
+  animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important;
+}

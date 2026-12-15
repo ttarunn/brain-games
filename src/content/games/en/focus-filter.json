@@ -1,0 +1,37 @@
+{
+  "name": "Focus Filter",
+  "pitch": "Tap only the items that match the target and let the rest drift past.",
+  "metaTitle": "Focus Filter: a 1-minute attention game",
+  "metaDescription": "Tap only the items that match the target while others drift by. One-minute rounds, free, no sign-up, in Hindi or English.",
+  "answerFirst": "Focus Filter is a free attention game with rounds of about one minute. A target such as blue circles appears at the top. Items drift slowly across the screen: tap the ones that match and ignore the rest. Calm mode adds harmless distractions that never cost points.",
+  "howTo": [
+    "Read the target shown at the top.",
+    "Tap each matching item as it drifts past.",
+    "Let everything else go by."
+  ],
+  "controlsText": "Tap only.",
+  "accessibilityText": "Partly playable with a screen reader. Reduce motion shows a still grid instead of drifting items.",
+  "tips": [
+    "Look for shape first, then colour.",
+    "Keep your thumb near the middle of the screen.",
+    "A wrong tap only takes one point; it never ends the round."
+  ],
+  "practises": "Focus Filter practises keeping attention on a target while ignoring distractions. It does not measure or diagnose attention.",
+  "questions": [
+    {
+      "q": "How long is a round?",
+      "a": "About one to one and a half minutes."
+    },
+    {
+      "q": "Does anything flash on screen?",
+      "a": "No. Nothing flashes, and items move slowly."
+    },
+    {
+      "q": "Do I need sound?",
+      "a": "No. The game is fully playable without sound."
+    }
+  ],
+  "review": {
+    "status": "draft"
+  }
+}

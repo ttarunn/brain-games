@@ -1,0 +1,14 @@
+---
+// The kite diamond: the site's one identity shape. Used for the logo,
+// game badges and the results emblem, and nowhere else.
+interface Props {
+  size?: number;
+  filled?: boolean;
+  class?: string;
+}
+const { size = 24, filled = true, class: className } = Astro.props;
+---
+<svg class:list={['diamond', className]} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" fill={filled ? 'currentColor' : 'none'} fill-opacity={filled ? 0.18 : 0} stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+  <path d="M12 1.5V22.5M1.5 12H22.5" stroke="currentColor" stroke-width="1" opacity="0.5" />
+</svg>

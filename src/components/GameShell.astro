@@ -1,0 +1,252 @@
+---
+// Shared game shell: ready, loading, error, playing/paused (controls bar,
+// pause and help dialogs), results (score, replay, next-game choice) and the
+// results ad slot. Behaviour lives in src/scripts/game-shell.ts.
+import AdSlot from './AdSlot.astro';
+import Diamond from './Diamond.astro';
+import SkillIcon from './SkillIcon.astro';
+import EmptyState from './EmptyState.astro';
+import type { Game } from '../data/games';
+import { localePath, type Locale } from '../i18n/locales';
+import { messagesFor, useTranslations } from '../i18n/t';
+import { gameText, liveGamesIn, skillTexts, type GameText } from '../content';
+import { minutesLabel } from '../lib/format';
+
+interface Props {
+  locale: Locale;
+  game: Game;
+  text: GameText;
+}
+const { locale, game, text } = Astro.props;
+const t = useTranslations(locale);
+const skills = skillTexts(locale);
+const candidates = liveGamesIn(locale).map((g) => ({
+  slug: g.slug,
+  name: gameText(locale, g.slug)!.name,
+  group: g.group,
+  skillName: skills[g.group].name,
+  minutes: minutesLabel(t, g),
+  url: localePath(locale, `games/${g.slug}`),
+}));
+const config = {
+  slug: game.slug,
+  locale,
+  group: game.group,
+  related: game.related,
+  messages: messagesFor(locale, 'shell'),
+  practice: messagesFor(locale, 'practice'),
+  candidates,
+};
+---
+<section id="game" class:list={['game-shell', `skill-${game.group}`]} data-game-shell data-state="ready" aria-labelledby="game-label" tabindex="-1">
+  <h2 id="game-label" class="visually-hidden">{t('shell.stageLabel')}: {text.name}</h2>
+  <script type="application/json" data-shell-config set:html={JSON.stringify(config)} />
+
+  <div class="stage" data-stage tabindex="-1">
+    <div class="view view-ready" data-view="ready">
+      <div class="cover" aria-hidden="true">
+        <Diamond size={120} />
+        <span class="cover-icon"><SkillIcon skill={game.group} size={44} /></span>
+      </div>
+      <button type="button" class="btn btn-primary play" data-play aria-label={t('home.play', { game: text.name })}>
+        {t('shell.play')}
+      </button>
+      <noscript><p class="noscript">{t('shell.noscript')}</p></noscript>
+    </div>
+
+    <div class="view view-loading" data-view="loading" data-loading tabindex="-1" role="status">
+      <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p>{t('shell.loading')}</p>
+    </div>
+
+    <div class="view view-error" data-view="error" data-error>
+      <EmptyState tone="error" headingLevel="h3" title={t('shell.errorTitle')} text={t('shell.errorText')}>
+        <button type="button" class="btn btn-primary" data-retry>{t('shell.retry')}</button>
+      </EmptyState>
+    </div>
+
+    <div class="view view-round" data-view="round">
+      <div class="controls-bar">
+        <button type="button" class="ctrl" data-pause>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12M14 4v12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          <span>{t('shell.pause')}</span>
+        </button>
+        <span class="progress" data-progress aria-live="polite"></span>
+        <span class="ctrl-group">
+          <button type="button" class="ctrl" data-sound aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="currentColor"/><path class="waves" d="M13 7a4 4 0 0 1 0 6M15 5a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+            <span data-sound-label>{t('shell.soundOff')}</span>
+          </button>
+          <button type="button" class="ctrl ctrl-icon" data-help aria-label={t('shell.help')}>
+            <span aria-hidden="true">?</span>
+          </button>
+        </span>
+      </div>
+      <div class="mount" data-game-mount></div>
+    </div>
+
+    <div class="view view-results" data-view="results">
+      <div class="emblem" aria-hidden="true"><Diamond size={88} /></div>
+      <h3 class="results-title" data-results-title tabindex="-1">{t('shell.resultsTitle')}</h3>
+      <p class="score" data-score></p>
+      <p class="best" data-best></p>
+      <dl class="feedback">
+        <div><dt>{t('shell.wentWell')}</dt><dd data-went-well></dd></div>
+        <div><dt>{t('shell.tip')}</dt><dd data-tip></dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-play-again>{t('shell.playAgain')}</button>
+        <button type="button" class="btn" data-change-settings>{t('shell.changeSettings')}</button>
+      </div>
+      <section class="next" aria-labelledby="next-title">
+        <h3 id="next-title">{t('shell.nextTitle')}</h3>
+        <ul class="next-list" data-next-list></ul>
+        <p class="next-none" data-next-none hidden>
+          {t('shell.nextNone')} <a href={localePath(locale, 'games')}>{t('shell.browse')}</a>
+        </p>
+      </section>
+      <hr class="results-divider" />
+      <AdSlot locale={locale} slot="game-results" height={250} hidden />
+    </div>
+
+    <dialog class="sheet" data-pause-dialog aria-labelledby="pause-title">
+      <h2 id="pause-title">{t('shell.pausedTitle')}</h2>
+      <p>{t('shell.pausedText')}</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-primary btn-block" data-resume autofocus>{t('shell.resume')}</button>
+        <button type="button" class="btn btn-block" data-restart>{t('shell.restart')}</button>
+        <button type="button" class="btn btn-block" data-leave>{t('shell.leave')}</button>
+      </div>
+    </dialog>
+
+    <dialog class="sheet" data-help-dialog aria-labelledby="help-title">
+      <h2 id="help-title">{t('shell.help')}</h2>
+      <ol class="help-steps">{text.howTo.map((s) => <li>{s}</li>)}</ol>
+      <p class="help-controls">{text.controlsText}</p>
+      <button type="button" class="btn btn-primary btn-block" data-help-close autofocus>{t('shell.close')}</button>
+    </dialog>
+  </div>
+</section>
+
+<script>
+  import { initGameShell } from '../scripts/game-shell';
+  document.querySelectorAll<HTMLElement>('[data-game-shell]').forEach(initGameShell);
+</script>
+
+<style>
+  .game-shell { margin: var(--s4) 0; scroll-margin-top: calc(var(--header-h) + var(--s2)); }
+  .stage { border-radius: var(--radius); background: var(--skill-tint); border: 2px solid var(--skill); outline: none; }
+
+  .view { display: none; }
+  .game-shell[data-state='ready'] .view-ready,
+  .game-shell[data-state='loading'] .view-loading,
+  .game-shell[data-state='error'] .view-error,
+  .game-shell[data-state='playing'] .view-round,
+  .game-shell[data-state='paused'] .view-round,
+  .game-shell[data-state='results'] .view-results { display: block; }
+
+  /* Ready */
+  .view-ready { padding: var(--s6) var(--s4); text-align: center; }
+  .game-shell[data-state='ready'] .view-ready { display: grid; justify-items: center; gap: var(--s4); }
+  .cover { position: relative; color: var(--skill); }
+  .cover-icon { position: absolute; inset: 0; display: grid; place-items: center; }
+  .play { min-height: 56px; min-width: 60%; font-size: var(--text-md); }
+  .game-shell:not([data-enhanced]) .play { display: none; }
+  .noscript { margin: 0; }
+
+  /* Loading */
+  .view-loading { padding: var(--s8) var(--s4); text-align: center; outline: none; }
+  .skeleton { display: flex; justify-content: center; gap: var(--s2); margin-bottom: var(--s3); }
+  .skeleton span { width: 28px; height: 28px; transform: rotate(45deg); border-radius: 4px; background: var(--skill); opacity: 0.25; animation: pulse 1.2s ease-in-out infinite; }
+  .skeleton span:nth-child(2) { animation-delay: 0.2s; }
+  .skeleton span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 50% { opacity: 0.6; } }
+  .view-error { padding: var(--s4); }
+  .view-error :global(.empty-state) { background: var(--paper); }
+
+  /* Playing: the stage covers the screen; nothing else is reachable. */
+  .game-shell[data-state='playing'] .stage,
+  .game-shell[data-state='paused'] .stage {
+    position: fixed; inset: 0; z-index: 50; border: 0; border-radius: 0;
+    display: flex; flex-direction: column; overflow: auto;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  :global(html.round-active), :global(html.round-active body) { overflow: hidden; }
+  .view-round { flex: 1; display: none; flex-direction: column; }
+  .game-shell[data-state='playing'] .view-round,
+  .game-shell[data-state='paused'] .view-round { display: flex; }
+  .controls-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s2);
+    min-height: var(--header-h); padding: var(--s1) var(--s3);
+    background: var(--paper); border-bottom: 1px solid var(--rule);
+  }
+  .ctrl-group { display: flex; gap: var(--s2); }
+  .ctrl {
+    display: inline-flex; align-items: center; gap: var(--s1);
+    min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s3);
+    border: 1px solid var(--rule); border-radius: var(--pill); background: var(--paper);
+    font-size: var(--text-sm); font-weight: 600; cursor: pointer;
+  }
+  .ctrl-icon { justify-content: center; padding: 0; font-size: var(--text-md); }
+  .ctrl[aria-pressed='false'] .waves { display: none; }
+  .progress { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  @media (max-width: 380px) { [data-sound-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+  .mount { flex: 1; padding: var(--s4); display: flex; flex-direction: column; align-items: center; }
+
+  /* Results */
+  .view-results { padding: var(--s6) var(--s4) var(--s2); background: var(--paper); border-radius: var(--radius); }
+  .game-shell[data-state='results'] .stage { background: var(--paper); border-color: var(--rule); border-width: 1px; }
+  .emblem { display: flex; justify-content: center; color: var(--skill); }
+  .emblem :global(.diamond path:first-child) { fill: var(--marigold); fill-opacity: 0.85; }
+  .game-shell[data-state='results'] .emblem { animation: unfold var(--dur) var(--ease-out); }
+  @keyframes unfold { from { transform: scale(0.6) rotate(-45deg); opacity: 0; } }
+  .results-title { text-align: center; margin: var(--s3) 0 var(--s1); outline: none; }
+  .score { text-align: center; font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 600; margin: 0 auto; font-variant-numeric: tabular-nums; }
+  .best { text-align: center; color: var(--ink-soft); margin: 0 auto var(--s4); }
+  .feedback { display: grid; gap: var(--s2); margin: 0 0 var(--s4); }
+  .feedback div { padding: var(--s3); border-radius: var(--radius-sm); background: var(--skill-tint); }
+  .feedback dt { font-weight: 600; font-size: var(--text-sm); }
+  .feedback dd { margin: 0; }
+  .actions { display: grid; gap: var(--s2); }
+  @media (min-width: 600px) { .actions { grid-template-columns: 1fr 1fr; } }
+  .next { margin-top: var(--s8); }
+  .next h3 { font-size: var(--text-md); }
+  .next-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+  @media (min-width: 600px) { .next-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .next-list :global(.next-card) {
+    display: grid; gap: 2px; padding: var(--s3); min-height: var(--tap);
+    border-radius: var(--radius); background: var(--skill-tint); color: var(--ink); text-decoration: none;
+    border: 1px solid transparent;
+  }
+  .next-list :global(.next-card:hover) { border-color: var(--skill); }
+  .next-list :global(.next-why) { font-size: var(--text-sm); color: var(--ink-soft); }
+  .next-list :global(.next-name) { font-family: var(--font-heading); font-weight: 600; font-size: var(--text-md); }
+  .next-list :global(.next-meta) { font-size: var(--text-sm); }
+  .results-divider { border: 0; border-top: 1px solid var(--rule); margin: var(--s12) 0 0; }
+  .view-results :global(.ad-slot) { margin-top: var(--s12); margin-bottom: var(--s4); }
+
+  /* Pause and help sheets */
+  .sheet {
+    width: min(26rem, calc(100% - 2 * var(--s4))); border: 0; border-radius: var(--radius);
+    padding: var(--s6) var(--s4) var(--s4); color: var(--ink);
+  }
+  .sheet::backdrop { background: rgb(30 36 64 / 0.6); }
+  .sheet h2 { margin-top: 0; }
+  .sheet-actions { display: grid; gap: var(--s2); }
+  .help-steps { padding-left: var(--s6); }
+  .help-controls { color: var(--ink-soft); }
+
+  /* Practice round (rendered by src/games/practice-round.ts) */
+  .mount :global(.practice-notice) { font-size: var(--text-sm); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: var(--s2) var(--s3); max-width: 28rem; }
+  .mount :global(.practice-prompt) { font-weight: 600; font-size: var(--text-md); text-align: center; margin: var(--s4) 0; }
+  .mount :global(.practice-grid) { display: grid; grid-template-columns: repeat(3, minmax(72px, 96px)); gap: var(--s4); justify-content: center; }
+  .mount :global(.practice-target) {
+    aspect-ratio: 1; display: grid; place-items: center; padding: var(--s2);
+    background: var(--paper); border: 2px solid var(--rule); border-radius: var(--radius); cursor: pointer;
+    color: var(--ink-soft); touch-action: manipulation;
+  }
+  .mount :global(.practice-target svg) { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .mount :global(.practice-target.is-lit) { color: var(--skill); border-color: var(--skill); border-width: 3px; }
+  .mount :global(.practice-target.is-lit svg) { fill: var(--marigold); fill-opacity: 0.9; stroke-width: 2; }
+  .mount :global(.practice-target.is-miss) { border-style: dashed; border-color: var(--ink-soft); }
+</style>

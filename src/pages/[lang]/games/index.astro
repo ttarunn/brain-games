@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GameCard from '../../../components/GameCard.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import EmptyState from '../../../components/EmptyState.astro';
+import SkillIcon from '../../../components/SkillIcon.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { locales, localeInfo, localeParams, localePath, type Locale } from '../../../i18n/locales';
+import { messagesFor, useTranslations } from '../../../i18n/t';
+import { gameLanguages, gameText, skillTexts } from '../../../content';
+import { games } from '../../../data/games';
+import { skillIds } from '../../../data/skills';
+import { breadcrumbLd, itemListLd } from '../../../lib/seo';
+
+export const getStaticPaths = localeParams;
+
+const locale = Astro.params.lang as Locale;
+const t = useTranslations(locale);
+const site = Astro.site!;
+const skills = skillTexts(locale);
+const alternates = Object.fromEntries(locales.map((l) => [l, localePath(l, 'games')]));
+
+// Every live game with text in at least one language. Games missing this
+// language are still listed (marked "Only in …") so the language filter works.
+const live = games.filter((g) => g.status === 'live' && gameLanguages(g.slug, locales).length > 0);
+const groups = skillIds
+  .map((id) => ({ id, name: skills[id].name, games: live.filter((g) => g.group === id) }))
+  .filter((group) => group.games.length > 0);
+
+// Ad placement: after the group where the running count first reaches 4,
+// then after every further 8 cards. Always between groups, never inside a grid.
+let running = 0;
+let nextAdAt = 4;
+const adAfter = new Set<string>();
+for (const group of groups.slice(0, -1)) {
+  running += group.games.length;
+  if (running >= nextAdAt) { adAfter.add(group.id); nextAdAt = running + 8; }
+}
+if (adAfter.size === 0 && groups.length > 1) adAfter.add(groups[0].id);
+
+const listItems = live
+  .filter((g) => gameText(locale, g.slug))
+  .map((g) => ({ name: gameText(locale, g.slug)!.name, path: localePath(locale, `games/${g.slug}`) }));
+---
+<BaseLayout
+  locale={locale}
+  title={t('library.metaTitle')}
+  description={t('library.metaDescription')}
+  alternates={alternates}
+  jsonLd={[
+    breadcrumbLd(site, [{ name: t('nav.home'), path: localePath(locale) }, { name: t('nav.games'), path: localePath(locale, 'games') }]),
+    itemListLd(site, listItems),
+  ]}
+>
+  <div class="container">
+    <Breadcrumbs locale={locale} items={[{ label: t('nav.home'), href: localePath(locale) }]} />
+    <h1>{t('library.h1')}</h1>
+    <p class="intro">{t('library.intro')}</p>
+
+    <noscript><p class="noscript">{t('library.noscript')}</p></noscript>
+
+    <form class="filters" data-library-filters hidden aria-labelledby="filters-title">
+      <h2 id="filters-title" class="visually-hidden">{t('library.filtersTitle')}</h2>
+      <fieldset>
+        <legend>{t('library.skill')}</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="skill" value="all" checked /><span>{t('library.all')}</span></label>
+          {groups.map((g) => (
+            <label class:list={['opt', `skill-${g.id}`]}>
+              <input type="radio" name="skill" value={g.id} />
+              <span><SkillIcon skill={g.id} size={16} />{g.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{t('library.length')}</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="length" value="all" checked /><span>{t('library.all')}</span></label>
+          <label class="opt"><input type="radio" name="length" value="short" /><span>{t('library.lengthShort')}</span></label>
+          <label class="opt"><input type="radio" name="length" value="medium" /><span>{t('library.lengthMedium')}</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{t('library.language')}</legend>
+        <div class="options">
+          <label class="opt"><input type="radio" name="lang" value="all" checked /><span>{t('library.anyLanguage')}</span></label>
+          {locales.map((l) => (
+            <label class="opt"><input type="radio" name="lang" value={l} /><span lang={localeInfo[l].htmlLang}>{localeInfo[l].nativeName}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <p class="count" data-filter-count role="status" aria-live="polite"
+        data-locale={locale}
+        data-messages={JSON.stringify(messagesFor(locale, 'library.shown'))}>
+        {t('library.shown', { count: live.length })}
+      </p>
+    </form>
+
+    <EmptyState id="library-empty" title={t('library.emptyTitle')} text={t('library.emptyText')} hidden>
+      <button type="button" class="btn btn-primary" data-filter-clear>{t('library.clear')}</button>
+    </EmptyState>
+
+    {groups.map((group) => (
+      <>
+        <section class:list={['section', 'group', `skill-${group.id}`]} data-filter-group aria-labelledby={`group-${group.id}`}>
+          <div class="group-head">
+            <h2 id={`group-${group.id}`}><SkillIcon skill={group.id} size={22} /> {group.name}</h2>
+            <a href={localePath(locale, `skills/${group.id}`)}>{t('library.seeAllSkill', { skill: group.name })}</a>
+          </div>
+          <ul class="card-grid">
+            {group.games.map((g) => <li data-filter-item><GameCard locale={locale} game={g} /></li>)}
+          </ul>
+        </section>
+        {adAfter.has(group.id) && <AdSlot locale={locale} slot={`library-${group.id}`} />}
+      </>
+    ))}
+  </div>
+</BaseLayout>
+
+<script>
+  import { initLibraryFilters } from '../../../scripts/library-filter';
+  initLibraryFilters();
+</script>
+
+<style>
+  .intro { color: var(--ink-soft); }
+  .noscript { padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--radius-sm); }
+  .filters { display: grid; gap: var(--s3); margin: var(--s4) 0 var(--s6); }
+  .filters[hidden] { display: none; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { font-weight: 600; font-size: var(--text-sm); margin-bottom: var(--s1); padding: 0; }
+  .options { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .opt { position: relative; }
+  .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .opt span {
+    display: inline-flex; align-items: center; gap: var(--s1);
+    min-height: 40px; padding: 0 var(--s3);
+    border: 1px solid var(--rule); border-radius: var(--pill);
+    font-size: var(--text-sm); background: var(--paper); white-space: nowrap;
+  }
+  .opt span :global(.skill-icon) { color: var(--skill, var(--ink-soft)); }
+  .opt input:checked + span { background: var(--action-tint); border: 2px solid var(--action); font-weight: 600; }
+  .opt input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* 40px pill plus the 8px row gap gives each option a 48px tap row. */
+  .opt { padding: 4px 0; }
+  .count { margin: 0; font-size: var(--text-sm); color: var(--ink-soft); }
+  .group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s3); }
+  .group-head h2 { margin: 0; display: inline-flex; align-items: center; gap: var(--s2); }
+  .group-head h2 :global(.skill-icon) { color: var(--skill); }
+  .group-head a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--text-sm); }
+  .group[hidden] { display: none; }
+  li[hidden] { display: none; }
+</style>

@@ -1,0 +1,36 @@
+---
+// "How to play": at most three short steps, as real HTML text that loads
+// before the game script (readable without JavaScript and quotable).
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+import type { GameText } from '../content';
+
+interface Props {
+  locale: Locale;
+  text: GameText;
+}
+const { locale, text } = Astro.props;
+const t = useTranslations(locale);
+---
+<section class="section instructions" aria-labelledby="howto-title">
+  <h2 id="howto-title">{t('game.howTo')}</h2>
+  <ol class="steps">
+    {text.howTo.map((step) => <li>{step}</li>)}
+  </ol>
+  <p class="note">{text.controlsText}</p>
+  <p class="note">{text.accessibilityText}</p>
+</section>
+
+<style>
+  .steps { list-style: none; counter-reset: step; margin: 0 0 var(--s3); padding: 0; display: grid; gap: var(--s2); max-width: var(--content-max); }
+  .steps li {
+    counter-increment: step; display: grid; grid-template-columns: 2.25rem 1fr; align-items: center; gap: var(--s3);
+    padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--radius-sm);
+  }
+  .steps li::before {
+    content: counter(step); display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+    border-radius: 50%; background: var(--skill-tint); color: var(--ink); font-weight: 700;
+    box-shadow: inset 0 0 0 2px var(--skill);
+  }
+  .note { margin: 0 0 var(--s1); color: var(--ink-soft); font-size: var(--text-sm); }
+</style>

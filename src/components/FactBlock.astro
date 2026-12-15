@@ -1,0 +1,40 @@
+---
+// Small, consistent facts table: easy to scan, and easy for search engines
+// and AI assistants to quote correctly.
+import type { Game } from '../data/games';
+import { localeInfo, type Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+import { minutesLabel } from '../lib/format';
+
+interface Props {
+  locale: Locale;
+  game: Game;
+  skillName: string;
+  languages: Locale[];
+}
+const { locale, game, skillName, languages } = Astro.props;
+const t = useTranslations(locale);
+const rows = [
+  [t('game.factTime'), minutesLabel(t, game)],
+  [t('game.factSkill'), skillName],
+  [t('game.factControls'), t(`game.controls.${game.controls}`)],
+  [t('game.factLanguages'), languages.map((l) => localeInfo[l].nativeName).join(', ')],
+  [t('game.factCost'), t('game.factCostValue')],
+  [t('game.factSound'), t('game.factSoundValue')],
+  [t('game.factScreenReader'), t(`game.screenReader.${game.screenReader}`)],
+];
+---
+<section class="section facts" aria-labelledby="facts-title">
+  <h2 id="facts-title">{t('game.factsTitle')}</h2>
+  <table>
+    <tbody>
+      {rows.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}
+    </tbody>
+  </table>
+</section>
+
+<style>
+  table { border-collapse: collapse; width: 100%; max-width: var(--content-max); }
+  th, td { text-align: left; padding: var(--s2) var(--s3) var(--s2) 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; width: 45%; }
+</style>

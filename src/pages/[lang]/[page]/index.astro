@@ -1,0 +1,68 @@
+---
+// About, Contact, Privacy, Ads and cookies, Accessibility: Markdown per language.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { locales, localePath, type Locale } from '../../../i18n/locales';
+import { useTranslations } from '../../../i18n/t';
+import { infoPage, infoPageSlugs, type InfoPageSlug } from '../../../content';
+import { breadcrumbLd } from '../../../lib/seo';
+import { formatDate } from '../../../lib/format';
+
+export function getStaticPaths() {
+  return locales.flatMap((lang) => infoPageSlugs.map((page) => ({ params: { lang, page } })));
+}
+
+const locale = Astro.params.lang as Locale;
+const slug = Astro.params.page as InfoPageSlug;
+const t = useTranslations(locale);
+const site = Astro.site!;
+const { frontmatter, Content } = infoPage(locale, slug);
+const path = localePath(locale, slug);
+const alternates = Object.fromEntries(locales.map((l) => [l, localePath(l, slug)]));
+// Ads appear on longer content pages only, after the text. Legal and
+// contact pages stay ad-free so nothing competes with what people came for.
+const showAd = slug === 'about' || slug === 'accessibility';
+const showClearData = slug === 'ads-and-cookies' || slug === 'privacy';
+---
+<BaseLayout
+  locale={locale}
+  title={frontmatter.title}
+  description={frontmatter.description}
+  alternates={alternates}
+  jsonLd={[breadcrumbLd(site, [{ name: t('nav.home'), path: localePath(locale) }, { name: frontmatter.title, path }])]}
+>
+  <div class="container">
+    <Breadcrumbs locale={locale} items={[{ label: t('nav.home'), href: localePath(locale) }]} />
+    <article class="prose">
+      <h1>{frontmatter.title}</h1>
+      <p class="updated">{t('site.updated', { date: formatDate(locale, String(frontmatter.updated)) })}</p>
+      <Content />
+      {showClearData && (
+        <div class="clear-data" data-clear-data>
+          <button type="button" class="btn" data-clear-button>{t('data.clear')}</button>
+          <p class="status" role="status" aria-live="polite" data-clear-status
+            data-ok={t('data.cleared')} data-fail={t('data.failed')}></p>
+        </div>
+      )}
+    </article>
+    {showAd && <AdSlot locale={locale} slot={`info-${slug}`} />}
+  </div>
+</BaseLayout>
+
+<script>
+  import { clearAll } from '../../../scripts/prefs';
+  const box = document.querySelector<HTMLElement>('[data-clear-data]');
+  const button = box?.querySelector<HTMLButtonElement>('[data-clear-button]');
+  const status = box?.querySelector<HTMLElement>('[data-clear-status]');
+  button?.addEventListener('click', () => {
+    const ok = clearAll();
+    if (status) status.textContent = (ok ? status.dataset.ok : status.dataset.fail) ?? '';
+  });
+</script>
+
+<style>
+  .updated { color: var(--ink-soft); font-size: var(--text-sm); }
+  .clear-data { margin-top: var(--s6); }
+  .status { margin-top: var(--s2); min-height: 1.5em; }
+</style>

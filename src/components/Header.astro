@@ -1,0 +1,87 @@
+---
+import Diamond from './Diamond.astro';
+import LanguagePicker from './LanguagePicker.astro';
+import { localePath, type Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+
+interface Props {
+  locale: Locale;
+  alternates: Partial<Record<Locale, string>>;
+}
+const { locale, alternates } = Astro.props;
+const t = useTranslations(locale);
+const links = [
+  { href: localePath(locale), label: t('nav.home') },
+  { href: localePath(locale, 'games'), label: t('nav.games') },
+  { href: localePath(locale, 'about'), label: t('nav.about') },
+  { href: localePath(locale, 'contact'), label: t('nav.contact') },
+  { href: localePath(locale, 'privacy'), label: t('nav.privacy') },
+  { href: localePath(locale, 'ads-and-cookies'), label: t('nav.ads') },
+  { href: localePath(locale, 'accessibility'), label: t('nav.accessibility') },
+];
+const current = Astro.url.pathname;
+---
+<header class="site-header" data-site-header>
+  <div class="container bar">
+    <a class="logo" href={localePath(locale)}>
+      <Diamond size={26} />
+      <span>{t('site.name')}</span>
+    </a>
+    <div class="tools">
+      <LanguagePicker locale={locale} alternates={alternates} id="header-lang" />
+      <details class="menu">
+        <summary>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="menu-label">{t('nav.menu')}</span>
+        </summary>
+        <nav class="menu-panel" aria-label={t('nav.mainLabel')}>
+          <ul>
+            {links.map((l) => (
+              <li><a href={l.href} aria-current={current === l.href ? 'page' : undefined}>{l.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper); border-bottom: 1px solid var(--rule);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); gap: var(--s2); }
+  .logo {
+    display: inline-flex; align-items: center; gap: var(--s2);
+    min-height: var(--tap); color: var(--ink); text-decoration: none;
+    font-family: var(--font-heading); font-weight: 600; font-size: var(--text-md);
+  }
+  .logo :global(.diamond) { color: var(--action); flex: none; }
+  .logo span { white-space: nowrap; }
+  @media (max-width: 400px) { .logo { font-size: 1.0625rem; gap: var(--s1); } .tools { gap: 0; } }
+  .tools { display: flex; align-items: center; gap: var(--s2); }
+  .menu { position: relative; }
+  .menu summary {
+    display: inline-flex; align-items: center; gap: var(--s1);
+    min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s2);
+    justify-content: center; cursor: pointer; list-style: none; border-radius: var(--radius-sm);
+  }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu[open] summary { background: var(--action-tint); }
+  .menu-label { font-size: var(--text-sm); }
+  @media (max-width: 380px) { .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+  .menu-panel {
+    position: absolute; right: 0; top: calc(100% + var(--s2));
+    min-width: 15rem; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: var(--radius);
+    padding: var(--s2);
+  }
+  .menu-panel ul { list-style: none; margin: 0; padding: 0; }
+  .menu-panel a {
+    display: flex; align-items: center; min-height: var(--tap); padding: 0 var(--s3);
+    color: var(--ink); text-decoration: none; border-radius: var(--radius-sm);
+  }
+  .menu-panel a:hover { background: var(--action-tint); }
+  .menu-panel a[aria-current='page'] { font-weight: 600; box-shadow: inset 3px 0 0 var(--action); }
+</style>

@@ -1,0 +1,37 @@
+{
+  "name": "Pattern Pop",
+  "pitch": "A row of tiles follows a pattern with one gap. Pop in the tile that fits.",
+  "metaTitle": "Pattern Pop: a 2-minute pattern puzzle game",
+  "metaDescription": "Find the missing tile that completes each pattern. Eight puzzles a round, about two minutes, free, no sign-up, in Hindi or English.",
+  "answerFirst": "Pattern Pop is a free pattern puzzle game that takes about two minutes. Each puzzle shows a row or grid of tiles that follows a rule, with one tile missing. Pick the tile that fits from three or four options. There is no timer unless you choose Brisk pace.",
+  "howTo": [
+    "Study how the tiles change along the row.",
+    "Pick the option that continues the pattern.",
+    "Tap Show why to see the rule."
+  ],
+  "controlsText": "Tap only.",
+  "accessibilityText": "Partly playable with a screen reader: every tile has a text description.",
+  "tips": [
+    "Check one feature at a time: shape, count, then turn.",
+    "In grids, look across rows and down columns.",
+    "Rule out options that break the pattern first."
+  ],
+  "practises": "Pattern Pop practises spotting a rule and continuing it. It is a puzzle, not an intelligence test.",
+  "questions": [
+    {
+      "q": "Is there a timer?",
+      "a": "No, except on Brisk pace."
+    },
+    {
+      "q": "What happens if I pick the wrong tile?",
+      "a": "You see the right tile and the rule, then the game carries on."
+    },
+    {
+      "q": "How many puzzles are in a round?",
+      "a": "Eight."
+    }
+  ],
+  "review": {
+    "status": "draft"
+  }
+}

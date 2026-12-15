@@ -1,0 +1,21 @@
+---
+// One simple icon per skill group, so colour is never the only cue.
+import type { SkillId } from '../data/skills';
+
+interface Props {
+  skill: SkillId;
+  size?: number;
+}
+const { skill, size = 20 } = Astro.props;
+---
+<svg class="skill-icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  {skill === 'memory' && (<><rect x="3" y="7" width="12" height="14" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v12"/></>)}
+  {skill === 'attention' && (<><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></>)}
+  {skill === 'pattern' && (<><circle cx="5.5" cy="12" r="3"/><rect x="9.5" y="9" width="6" height="6" rx="1"/><path d="M18.5 9l3 6h-6z"/></>)}
+  {skill === 'logic' && (<><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/><path d="M5.5 7.5l1.5 1.5 3-3"/></>)}
+  {skill === 'spatial' && (<><path d="M12 4l6 6-6 6-6-6z"/><path d="M19 15a8 8 0 0 1-11 5"/><path d="M8 17v3h3"/></>)}
+  {skill === 'planning' && (<><circle cx="5" cy="19" r="2"/><path d="M7 19h6a3 3 0 0 0 0-6H11a3 3 0 0 1 0-6h7"/><path d="M16 4l3 3-3 3"/></>)}
+  {skill === 'numbers' && (<><path d="M6 4v6M3 7h6"/><path d="M15 4.5l5 5M20 4.5l-5 5"/><path d="M3 17h6"/><path d="M15 15h5M15 19h5"/></>)}
+  {skill === 'words' && (<><path d="M4 19L9 5l5 14"/><path d="M6 14h6"/><path d="M16 9h5M16 13h5M16 17h3"/></>)}
+</svg>

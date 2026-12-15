@@ -1,0 +1,50 @@
+---
+// Two-option toggle: each language named in its own script, never a flag.
+// Plain links, so it works without JavaScript and search engines can follow it.
+// A labelled group rather than a <nav>, because it appears in both the header
+// and the footer and landmarks must be unique.
+import { locales, localeInfo, type Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+
+interface Props {
+  locale: Locale;
+  /** Path of this page in every language. */
+  alternates: Partial<Record<Locale, string>>;
+  id?: string;
+}
+const { locale, alternates, id = 'lang' } = Astro.props;
+const t = useTranslations(locale);
+---
+<div class="lang-picker" role="group" aria-labelledby={`${id}-label`}>
+  <span id={`${id}-label`} class="visually-hidden">{t('lang.label')}</span>
+  <ul>
+    {locales.map((code) => {
+      const href = alternates[code];
+      const info = localeInfo[code];
+      if (code === locale) {
+        return (
+          <li><span class="current" lang={info.htmlLang} aria-current="true">{info.nativeName}</span></li>
+        );
+      }
+      return href ? (
+        <li><a href={href} hreflang={info.htmlLang} lang={info.htmlLang}>{info.nativeName}</a></li>
+      ) : null;
+    })}
+  </ul>
+</div>
+
+<style>
+  .lang-picker ul {
+    display: flex; margin: 0; padding: 0; list-style: none;
+    border: 1px solid var(--rule); border-radius: var(--pill);
+  }
+  .lang-picker a, .lang-picker .current {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s3);
+    border-radius: var(--pill); font-size: var(--text-sm); text-decoration: none;
+  }
+  .lang-picker a { color: var(--ink); }
+  .lang-picker a:hover { background: var(--action-tint); color: var(--ink); }
+  .lang-picker .current { background: var(--ink); color: var(--paper); font-weight: 600; }
+  .lang-picker li { display: flex; }
+</style>

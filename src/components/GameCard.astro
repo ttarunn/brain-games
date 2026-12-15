@@ -1,0 +1,78 @@
+---
+// The whole card is one link to the game page; nothing else inside is tappable.
+import Diamond from './Diamond.astro';
+import SkillIcon from './SkillIcon.astro';
+import SkillTag from './SkillTag.astro';
+import { isNew, lengthBucket, type Game } from '../data/games';
+import { locales, localeInfo, localePath, type Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+import { gameLanguages, gameText } from '../content';
+import { minutesLabel } from '../lib/format';
+
+interface Props {
+  locale: Locale;
+  game: Game;
+  headingLevel?: 'h2' | 'h3';
+}
+const { locale, game, headingLevel = 'h3' } = Astro.props;
+const t = useTranslations(locale);
+const languages = gameLanguages(game.slug, locales);
+// A game without text in this language links to a language it does have.
+const textLocale: Locale = languages.includes(locale) ? locale : languages[0];
+const text = gameText(textLocale, game.slug)!;
+const href = localePath(textLocale, `games/${game.slug}`);
+const Heading = headingLevel;
+const showNew = isNew(game);
+---
+<article
+  class:list={['game-card', `skill-${game.group}`]}
+  data-game-card
+  data-skill={game.group}
+  data-length={lengthBucket(game)}
+  data-langs={languages.join(' ')}
+>
+  <div class="badge">
+    <Diamond size={52} />
+    <span class="badge-icon"><SkillIcon skill={game.group} size={20} /></span>
+  </div>
+  <Heading class="name" lang={textLocale !== locale ? localeInfo[textLocale].htmlLang : undefined}>
+    <a href={href} hreflang={textLocale !== locale ? localeInfo[textLocale].htmlLang : undefined}>{text.name}</a>
+  </Heading>
+  <p class="pitch" lang={textLocale !== locale ? localeInfo[textLocale].htmlLang : undefined}>{text.pitch}</p>
+  <div class="meta">
+    <SkillTag locale={locale} skill={game.group} static />
+    <span class="time">{minutesLabel(t, game)}</span>
+    {showNew && <span class="new">{t('card.new')}</span>}
+    {textLocale !== locale && (
+      <span class="only-in">{t('library.onlyIn', { language: localeInfo[textLocale].nativeName })}</span>
+    )}
+  </div>
+</article>
+
+<style>
+  .game-card {
+    position: relative; height: 100%;
+    display: flex; flex-direction: column; gap: var(--s2);
+    padding: var(--s4) var(--s3) var(--s3);
+    background: var(--skill-tint);
+    border: 1px solid transparent; border-radius: var(--radius);
+  }
+  .game-card:hover { border-color: var(--skill); }
+  .game-card:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .badge { position: relative; width: 52px; height: 52px; color: var(--skill); }
+  .badge-icon { position: absolute; inset: 0; display: grid; place-items: center; color: var(--skill); }
+  .name { margin: 0; font-size: var(--text-md); line-height: 1.2; }
+  .name a { color: var(--ink); text-decoration: none; }
+  /* Stretch the heading link over the whole card: one tap target. */
+  .name a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+  .name a:focus-visible { outline: none; box-shadow: none; }
+  .pitch { margin: 0; font-size: var(--text-sm); color: var(--ink); flex: 1; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); font-size: var(--text-sm); }
+  .meta :global(.skill-tag) { background: var(--paper); }
+  .time { color: var(--ink-soft); }
+  .new, .only-in {
+    padding: 0 var(--s2); border-radius: var(--pill); font-weight: 600;
+    background: var(--paper); border: 1px solid var(--ink-soft);
+  }
+  @media (max-width: 400px) { .meta :global(.skill-tag) { display: none; } }
+</style>

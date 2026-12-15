@@ -1,0 +1,37 @@
+{
+  "name": "Mirror Match",
+  "pitch": "Which shape is the target turned around, and which one is flipped?",
+  "metaTitle": "Mirror Match: a 2-minute shape rotation game",
+  "metaDescription": "Pick the shape that matches the target after turning, and avoid flipped look-alikes. Two-minute rounds, free, no sign-up.",
+  "answerFirst": "Mirror Match is a free shape game that takes one to two minutes. You see a target shape and three or four options. Tap the option that is the same shape turned around. Watch out for mirror images: they look close, but they are flipped.",
+  "howTo": [
+    "Look at the target shape.",
+    "Turn each option in your head.",
+    "Tap the one that matches without flipping."
+  ],
+  "controlsText": "Tap only. Optional rotate buttons.",
+  "accessibilityText": "Not playable with a screen reader, because the core task is fully visual.",
+  "tips": [
+    "Pick a corner or bump and follow it as you turn.",
+    "Use the rotate buttons on your first rounds.",
+    "If two options look right, one of them is probably flipped."
+  ],
+  "practises": "Mirror Match practises turning shapes in your head. It does not measure spatial ability.",
+  "questions": [
+    {
+      "q": "What is the difference between turned and flipped?",
+      "a": "A turned shape can be rotated to match the target. A flipped shape is a mirror image, and turning alone never makes it match."
+    },
+    {
+      "q": "How long is a round?",
+      "a": "About one to two minutes, with ten shapes."
+    },
+    {
+      "q": "Can the target be rotated?",
+      "a": "Yes. Rotate buttons are available on your first rounds."
+    }
+  ],
+  "review": {
+    "status": "draft"
+  }
+}

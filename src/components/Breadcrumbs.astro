@@ -1,0 +1,24 @@
+---
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+
+interface Props {
+  locale: Locale;
+  /** Ancestors only; the current page is the h1 below. */
+  items: { label: string; href: string }[];
+}
+const { locale, items } = Astro.props;
+const t = useTranslations(locale);
+---
+<nav class="breadcrumbs" aria-label={t('nav.breadcrumbLabel')}>
+  <ol>
+    {items.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; list-style: none; margin: var(--s2) 0 0; padding: 0; font-size: var(--text-sm); }
+  .breadcrumbs li { display: flex; align-items: center; }
+  .breadcrumbs li:not(:last-child)::after { content: '›'; margin: 0 var(--s1); color: var(--ink-soft); }
+  .breadcrumbs a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--s1); color: var(--ink-soft); }
+</style>

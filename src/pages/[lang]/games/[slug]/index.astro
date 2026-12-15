@@ -1,0 +1,126 @@
+---
+// Shared game page. Order follows the SEO/AEO outline: h1, answer-first
+// paragraph, the game, how to play, facts, then tips, what it practises,
+// questions and related games. One content ad sits after the instructions,
+// well below Play; the results ad lives inside the shell.
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import GameShell from '../../../../components/GameShell.astro';
+import GameSettings from '../../../../components/GameSettings.astro';
+import Instructions from '../../../../components/Instructions.astro';
+import FactBlock from '../../../../components/FactBlock.astro';
+import AdSlot from '../../../../components/AdSlot.astro';
+import GameCard from '../../../../components/GameCard.astro';
+import SkillTag from '../../../../components/SkillTag.astro';
+import SkillChips from '../../../../components/SkillChips.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import { locales, localePath, type Locale } from '../../../../i18n/locales';
+import { useTranslations } from '../../../../i18n/t';
+import { gameLanguages, gameText, liveGamesIn, skillTexts } from '../../../../content';
+import { games, gameBySlug } from '../../../../data/games';
+import { minutesLabel } from '../../../../lib/format';
+import { breadcrumbLd, videoGameLd } from '../../../../lib/seo';
+
+export function getStaticPaths() {
+  return games
+    .filter((g) => g.status === 'live')
+    .flatMap((g) => locales.filter((l) => gameText(l, g.slug)).map((lang) => ({ params: { lang, slug: g.slug } })));
+}
+
+const locale = Astro.params.lang as Locale;
+const game = gameBySlug(Astro.params.slug!)!;
+const text = gameText(locale, game.slug)!;
+const t = useTranslations(locale);
+const site = Astro.site!;
+const skills = skillTexts(locale);
+const skillName = skills[game.group].name;
+const languages = gameLanguages(game.slug, locales);
+const path = localePath(locale, `games/${game.slug}`);
+const alternates = Object.fromEntries(languages.map((l) => [l, localePath(l, `games/${game.slug}`)]));
+
+// Related: hand-picked first, then same skill, then anything else; max 3.
+const live = liveGamesIn(locale).filter((g) => g.slug !== game.slug);
+const related = [
+  ...game.related.map((s) => live.find((g) => g.slug === s)),
+  ...live.filter((g) => g.group === game.group),
+  ...live,
+].filter((g, i, all): g is NonNullable<typeof g> => !!g && all.indexOf(g) === i).slice(0, 3);
+const hasSameSkill = live.some((g) => g.group === game.group);
+
+const crumbs = [
+  { label: t('nav.home'), href: localePath(locale) },
+  { label: t('nav.games'), href: localePath(locale, 'games') },
+  { label: skillName, href: localePath(locale, `skills/${game.group}`) },
+];
+---
+<BaseLayout
+  locale={locale}
+  title={text.metaTitle}
+  description={text.metaDescription}
+  alternates={alternates}
+  skipTarget="game"
+  jsonLd={[
+    breadcrumbLd(site, [...crumbs.map((c) => ({ name: c.label, path: c.href })), { name: text.name, path }]),
+    videoGameLd(site, game, text, path, skillName, languages),
+  ]}
+>
+  <div class:list={['container', `skill-${game.group}`]}>
+    <Breadcrumbs locale={locale} items={crumbs} />
+    <h1 class="game-h1">{text.name}</h1>
+    <p class="answer readable">{text.answerFirst}</p>
+    <div class="tags">
+      <SkillTag locale={locale} skill={game.group} />
+      <span class="time">{minutesLabel(t, game)}</span>
+    </div>
+
+    <GameShell locale={locale} game={game} text={text} />
+    <GameSettings locale={locale} />
+
+    <Instructions locale={locale} text={text} />
+    <FactBlock locale={locale} game={game} skillName={skillName} languages={languages} />
+
+    <AdSlot locale={locale} slot="game-content" />
+
+    <section class="section readable" aria-labelledby="tips-title">
+      <h2 id="tips-title">{t('game.tips')}</h2>
+      <ul class="tips">{text.tips.map((tip) => <li>{tip}</li>)}</ul>
+    </section>
+
+    <section class="section readable" aria-labelledby="practises-title">
+      <h2 id="practises-title">{t('game.practises')}</h2>
+      <p>{text.practises}</p>
+    </section>
+
+    <section class="section readable" aria-labelledby="questions-title">
+      <h2 id="questions-title">{t('game.questions')}</h2>
+      {text.questions.map((item) => (
+        <div class="qa">
+          <h3>{item.q}</h3>
+          <p>{item.a}</p>
+        </div>
+      ))}
+    </section>
+
+    {related.length > 0 && (
+      <section class="section" aria-labelledby="more-title">
+        <h2 id="more-title">{hasSameSkill ? t('game.more', { skill: skillName }) : t('game.otherSkills')}</h2>
+        <ul class="card-grid">{related.map((g) => <li><GameCard locale={locale} game={g} /></li>)}</ul>
+      </section>
+    )}
+
+    <section class="section" aria-labelledby="skills-title">
+      <h2 id="skills-title">{t('skill.others')}</h2>
+      <SkillChips locale={locale} exclude={game.group} />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .game-h1 { margin-bottom: var(--s2); }
+  .answer { margin-bottom: var(--s3); }
+  .tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+  .time { color: var(--ink-soft); font-size: var(--text-sm); }
+  .tips { padding-left: var(--s6); }
+  .tips li { margin-bottom: var(--s2); }
+  .qa h3 { font-size: var(--text-base); font-family: var(--font-body); font-weight: 700; margin: var(--s4) 0 var(--s1); }
+  .qa p { margin: 0; }
+</style>

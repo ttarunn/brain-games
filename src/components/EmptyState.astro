@@ -1,0 +1,33 @@
+---
+// Empty and "nothing here yet" states: say what happened and what to do next.
+interface Props {
+  title: string;
+  text: string;
+  headingLevel?: 'h2' | 'h3';
+  id?: string;
+  hidden?: boolean;
+  tone?: 'neutral' | 'error';
+}
+const { title, text, headingLevel = 'h2', id, hidden = false, tone = 'neutral' } = Astro.props;
+const Heading = headingLevel;
+---
+<div class:list={['empty-state', tone]} id={id} hidden={hidden} role={tone === 'error' ? 'alert' : undefined}>
+  <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2.5"/></svg>
+  <Heading class="title">{title}</Heading>
+  <p>{text}</p>
+  <div class="actions"><slot /></div>
+</div>
+
+<style>
+  .empty-state {
+    display: grid; justify-items: center; text-align: center; gap: var(--s2);
+    padding: var(--s8) var(--s4); border: 1px solid var(--rule); border-radius: var(--radius);
+    color: var(--ink);
+  }
+  .empty-state svg { color: var(--ink-soft); }
+  .empty-state.error svg { color: var(--error); }
+  .title { margin: 0; font-size: var(--text-md); }
+  .empty-state p { margin: 0; color: var(--ink-soft); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: center; margin-top: var(--s2); }
+  .empty-state[hidden] { display: none; }
+</style>

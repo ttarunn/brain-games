@@ -1,0 +1,37 @@
+{
+  "name": "Number Bazaar",
+  "pitch": "Combine number cards with +, −, × and ÷ to hit the shopkeeper's price.",
+  "metaTitle": "Number Bazaar: a 2-minute arithmetic game",
+  "metaDescription": "Combine number cards with plus, minus, times and divide to reach the target price. Five targets a round, free, no sign-up.",
+  "answerFirst": "Number Bazaar is a free mental arithmetic game that takes about two minutes. Each round has five target prices. Combine number cards with plus, minus, times and divide until one card equals the target. You don't have to use every card, and you can undo any step.",
+  "howTo": [
+    "Tap a card, then a sign, then another card.",
+    "Keep combining until a card equals the target.",
+    "Undo any step if a path doesn't work."
+  ],
+  "controlsText": "Tap only.",
+  "accessibilityText": "Fully playable with a screen reader.",
+  "tips": [
+    "Start near the target: can one step get you there?",
+    "Multiply first to get close, then add or subtract.",
+    "Every target can be reached, so try another path."
+  ],
+  "practises": "Number Bazaar practises mental arithmetic and trying different combinations. It does not grade maths ability.",
+  "questions": [
+    {
+      "q": "Do I need to use every card?",
+      "a": "No. Only the final card has to equal the target."
+    },
+    {
+      "q": "Can every target be reached?",
+      "a": "Yes. Every target is checked before it appears."
+    },
+    {
+      "q": "Is there a timer?",
+      "a": "Only on Brisk pace."
+    }
+  ],
+  "review": {
+    "status": "draft"
+  }
+}

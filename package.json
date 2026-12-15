@@ -1,0 +1,25 @@
+{
+  "name": "brain-games",
+  "version": "1.0.0",
+  "description": "Free, mobile-first HTML5 brain games in Hindi and English",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run check:content && astro build",
+    "preview": "astro preview",
+    "check:content": "node scripts/check-content.mjs",
+    "check:content:release": "node scripts/check-content.mjs --release",
+    "check": "astro check && node scripts/check-content.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.63.0",
+    "axe-core": "^4.14.1",
+    "typescript": "^6.0.3"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,57 @@
+---
+// Bilingual landing page at "/". No automatic language redirect, so search
+// engines see both versions; this page is the hreflang x-default.
+import '../styles/base.css';
+import Diamond from '../components/Diamond.astro';
+import { locales, localeInfo, localePath } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+import { websiteLd } from '../lib/seo';
+
+const site = Astro.site ?? new URL('https://example.com');
+const tHi = useTranslations('hi');
+const tEn = useTranslations('en');
+const title = `${tHi('site.name')} | ${tEn('site.name')}`;
+const description = `${tHi('landing.description')} ${tEn('landing.description')}`;
+const blocks = locales.map((l) => ({ locale: l, t: useTranslations(l), info: localeInfo[l] }));
+---
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL('/', site).href} />
+    {locales.map((l) => <link rel="alternate" hreflang={localeInfo[l].htmlLang} href={new URL(localePath(l), site).href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    <script type="application/ld+json" set:html={JSON.stringify(websiteLd(site, 'hi', tHi('site.name'), tHi('landing.description')))} />
+  </head>
+  <body>
+    <main id="main" class="container landing">
+      <div class="mark"><Diamond size={72} /></div>
+      {blocks.map(({ locale, t, info }) => (
+        <section class="choice" lang={info.htmlLang} aria-labelledby={`title-${locale}`}>
+          {locale === 'hi'
+            ? <h1 id={`title-${locale}`}>{t('landing.title')}</h1>
+            : <h2 id={`title-${locale}`} class="h1-secondary">{t('landing.title')}</h2>}
+          <p>{t('landing.lead')}</p>
+          <a class="btn btn-primary btn-block" href={localePath(locale)} hreflang={info.htmlLang}>{t('landing.enter')}</a>
+        </section>
+      ))}
+      <p class="footer-line" lang="hi">{tHi('site.footerLine')}</p>
+      <p class="footer-line" lang="en">{tEn('site.footerLine')}</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  .landing { max-width: 28rem; padding-top: var(--s12); padding-bottom: var(--s12); }
+  .mark { color: var(--action); display: flex; justify-content: center; margin-bottom: var(--s6); }
+  .choice { padding: var(--s6) var(--s4); border: 1px solid var(--rule); border-radius: var(--radius); margin-bottom: var(--s4); text-align: center; }
+  .choice p { margin-inline: auto; color: var(--ink-soft); }
+  .h1-secondary { font-size: var(--text-lg); }
+  .footer-line { text-align: center; color: var(--ink-soft); font-size: var(--text-sm); margin: var(--s2) auto 0; }
+</style>

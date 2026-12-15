@@ -1,0 +1,75 @@
+---
+import '../styles/base.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { locales, localeInfo, type Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+
+interface Props {
+  locale: Locale;
+  /** Page title without the site name. */
+  title: string;
+  description: string;
+  /** This page's path in every language it exists in (including this one). */
+  alternates: Partial<Record<Locale, string>>;
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+  skipTarget?: 'content' | 'game';
+}
+
+const { locale, title, description, alternates, jsonLd = [], noindex = false, skipTarget = 'content' } = Astro.props;
+const t = useTranslations(locale);
+const info = localeInfo[locale];
+const siteName = t('site.name');
+const fullTitle = `${title} | ${siteName}`;
+const site = Astro.site ?? new URL('https://example.com');
+const canonical = new URL(alternates[locale] ?? Astro.url.pathname, site).href;
+const ogLocaleAlternates = locales.filter((l) => l !== locale && alternates[l]).map((l) => localeInfo[l].ogLocale);
+---
+<!doctype html>
+<html lang={info.htmlLang} dir={info.dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+    {locales.filter((l) => alternates[l]).map((l) => (
+      <link rel="alternate" hreflang={localeInfo[l].htmlLang} href={new URL(alternates[l]!, site).href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    {info.script === 'Deva' && (
+      <link rel="preload" href="/fonts/baloo2-deva-600.woff2" as="font" type="font/woff2" crossorigin />
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={info.ogLocale} />
+    {ogLocaleAlternates.map((l) => <meta property="og:locale:alternate" content={l} />)}
+    <!-- Apply saved display settings before first paint. Key must match src/scripts/prefs.ts. -->
+    <script is:inline>
+      try {
+        var p = JSON.parse(localStorage.getItem('bg.prefs') || '{}');
+        if (p.reducedMotion) document.documentElement.dataset.motion = 'reduce';
+        if (p.largeText) document.documentElement.dataset.text = 'large';
+      } catch (e) {}
+    </script>
+    {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href={skipTarget === 'game' ? '#game' : '#main'}>
+      {skipTarget === 'game' ? t('nav.skipToGame') : t('nav.skipToContent')}
+    </a>
+    <Header locale={locale} alternates={alternates} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} alternates={alternates} />
+  </body>
+</html>

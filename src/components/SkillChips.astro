@@ -1,0 +1,48 @@
+---
+// Grid of the eight skills, each linking to its skill page.
+import SkillIcon from './SkillIcon.astro';
+import { skillIds } from '../data/skills';
+import { localePath, type Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+import { liveGamesIn, skillTexts } from '../content';
+
+interface Props {
+  locale: Locale;
+  exclude?: string;
+}
+const { locale, exclude } = Astro.props;
+const t = useTranslations(locale);
+const texts = skillTexts(locale);
+const live = liveGamesIn(locale);
+const items = skillIds.filter((id) => id !== exclude).map((id) => ({
+  id,
+  name: texts[id].name,
+  count: live.filter((g) => g.group === id).length,
+}));
+---
+<ul class="skill-chips">
+  {items.map((s) => (
+    <li>
+      <a class:list={['chip', `skill-${s.id}`]} href={localePath(locale, `skills/${s.id}`)}>
+        <SkillIcon skill={s.id} size={20} />
+        <span class="name">{s.name}</span>
+        <span class="count">{t('skill.count', { count: s.count })}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .skill-chips { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 600px) { .skill-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .chip {
+    display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: var(--s2);
+    align-items: center; min-height: 56px; padding: var(--s2) var(--s3);
+    border: 1px solid var(--rule); border-radius: var(--radius); color: var(--ink); text-decoration: none;
+    background: var(--paper);
+  }
+  .chip:hover { border-color: var(--skill); background: var(--skill-tint); color: var(--ink); }
+  .chip :global(.skill-icon) { color: var(--skill); grid-row: span 2; }
+  .name { font-weight: 600; line-height: 1.2; }
+  .count { font-size: var(--text-sm); color: var(--ink-soft); line-height: 1.2; }
+</style>

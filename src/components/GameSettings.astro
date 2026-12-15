@@ -1,0 +1,61 @@
+---
+// Settings sheet on the game page: pace, sound, reduced motion, larger text.
+// Saved in this browser only (src/scripts/prefs.ts). Theme on/off is left
+// out until themes exist, so there are no switches that do nothing.
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const paces = [
+  { value: 'relaxed', label: t('shell.paceRelaxed'), hint: t('shell.paceRelaxedHint') },
+  { value: 'standard', label: t('shell.paceStandard'), hint: t('shell.paceStandardHint') },
+  { value: 'brisk', label: t('shell.paceBrisk'), hint: t('shell.paceBriskHint') },
+];
+---
+<details class="settings" id="game-settings">
+  <summary>
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    {t('shell.settings')}
+  </summary>
+  <form data-game-settings>
+    <fieldset>
+      <legend>{t('shell.pace')}</legend>
+      {paces.map((p) => (
+        <label class="row">
+          <input type="radio" name="pace" value={p.value} checked={p.value === 'standard'} />
+          <span><strong>{p.label}</strong> <span class="hint">{p.hint}</span></span>
+        </label>
+      ))}
+    </fieldset>
+    <label class="row"><input type="checkbox" name="sound" /> <span>{t('shell.sound')}</span></label>
+    <label class="row"><input type="checkbox" name="reducedMotion" /> <span>{t('shell.reducedMotion')}</span></label>
+    <label class="row"><input type="checkbox" name="largeText" /> <span>{t('shell.largeText')}</span></label>
+    <p class="saved">{t('shell.settingsSaved')}</p>
+  </form>
+</details>
+
+<script>
+  import { initGameSettings } from '../scripts/game-shell';
+  const form = document.querySelector<HTMLFormElement>('[data-game-settings]');
+  if (form) initGameSettings(form);
+</script>
+
+<style>
+  .settings { border: 1px solid var(--rule); border-radius: var(--radius); margin: var(--s4) 0; scroll-margin-top: calc(var(--header-h) + var(--s2)); }
+  .settings summary {
+    display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s4);
+    cursor: pointer; font-weight: 600; border-radius: var(--radius);
+  }
+  .settings[open] summary { border-bottom: 1px solid var(--rule); border-radius: var(--radius) var(--radius) 0 0; }
+  form { padding: var(--s3) var(--s4) var(--s4); }
+  fieldset { border: 0; margin: 0 0 var(--s2); padding: 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: var(--s1); }
+  .row { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); cursor: pointer; }
+  .row input { width: 22px; height: 22px; accent-color: var(--action); flex: none; margin: 0; }
+  .hint { color: var(--ink-soft); font-size: var(--text-sm); font-weight: 400; }
+  .saved { margin: var(--s2) 0 0; color: var(--ink-soft); font-size: var(--text-sm); }
+</style>

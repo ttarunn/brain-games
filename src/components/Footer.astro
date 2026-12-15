@@ -1,0 +1,40 @@
+---
+import LanguagePicker from './LanguagePicker.astro';
+import { localePath, type Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+
+interface Props {
+  locale: Locale;
+  alternates: Partial<Record<Locale, string>>;
+}
+const { locale, alternates } = Astro.props;
+const t = useTranslations(locale);
+const links = [
+  { href: localePath(locale, 'games'), label: t('nav.games') },
+  { href: localePath(locale, 'about'), label: t('nav.about') },
+  { href: localePath(locale, 'contact'), label: t('nav.contact') },
+  { href: localePath(locale, 'privacy'), label: t('nav.privacy') },
+  { href: localePath(locale, 'ads-and-cookies'), label: t('nav.ads') },
+  { href: localePath(locale, 'accessibility'), label: t('nav.accessibility') },
+];
+---
+<footer class="site-footer" data-site-footer>
+  <div class="container">
+    <nav aria-label={t('nav.footerLabel')}>
+      <ul class="links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <LanguagePicker locale={locale} alternates={alternates} id="footer-lang" />
+    <p class="line">{t('site.footerLine')}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--rule); padding: var(--s6) 0 var(--s8); margin-top: var(--s8); }
+  .links { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 600px) { .links { display: flex; flex-wrap: wrap; gap: 0 var(--s4); } }
+  .links a { display: flex; align-items: center; min-height: var(--tap); color: var(--ink); }
+  .line { margin: var(--s4) 0 0; color: var(--ink-soft); font-size: var(--text-sm); }
+  .site-footer :global(.lang-picker) { display: inline-block; }
+</style>

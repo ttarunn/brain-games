@@ -1,0 +1,36 @@
+---
+// Pill with the group icon and name, linking to the skill page.
+import SkillIcon from './SkillIcon.astro';
+import type { SkillId } from '../data/skills';
+import { localePath, type Locale } from '../i18n/locales';
+import { skillTexts } from '../content';
+
+interface Props {
+  locale: Locale;
+  skill: SkillId;
+  /** Render as plain text (inside a card that is already a link). */
+  static?: boolean;
+}
+const { locale, skill, static: isStatic = false } = Astro.props;
+const name = skillTexts(locale)[skill].name;
+const Tag = isStatic ? 'span' : 'a';
+---
+<Tag class:list={['skill-tag', `skill-${skill}`]} href={isStatic ? undefined : localePath(locale, `skills/${skill}`)}>
+  <SkillIcon skill={skill} size={16} />
+  <span>{name}</span>
+</Tag>
+
+<style>
+  .skill-tag {
+    display: inline-flex; align-items: center; gap: var(--s1);
+    min-height: 32px; padding: 0 var(--s3);
+    border-radius: var(--pill);
+    background: var(--skill-tint); color: var(--ink);
+    font-size: var(--text-sm); text-decoration: none; white-space: nowrap;
+  }
+  .skill-tag :global(.skill-icon) { color: var(--skill); flex: none; }
+  /* Links get a 48px tap area without looking bigger. */
+  a.skill-tag { position: relative; }
+  a.skill-tag::after { content: ''; position: absolute; inset: -8px -2px; }
+  a.skill-tag:hover { box-shadow: inset 0 0 0 1px var(--skill); color: var(--ink); }
+</style>

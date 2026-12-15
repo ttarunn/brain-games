@@ -1,0 +1,37 @@
+{
+  "name": "Memory Market",
+  "pitch": "Glance at a shopping list, then pick each item out of a busy stall.",
+  "metaTitle": "Memory Market: a 2-minute memory game",
+  "metaDescription": "Remember a short shopping list, then spot each item in a busy market stall. Two-minute rounds, free, no sign-up, in Hindi or English.",
+  "answerFirst": "Memory Market is a free memory game that takes about two minutes. A short shopping list appears for a few seconds, then hides. Find every item from the list in a busy market stall full of look-alike goods. Play in Hindi or English, with no sign-up.",
+  "howTo": [
+    "Look at the shopping list while it is shown.",
+    "Tap each listed item in the market stall.",
+    "Find them all to finish the list."
+  ],
+  "controlsText": "Tap only. Works one-handed.",
+  "accessibilityText": "Partly playable with a screen reader: every item has a spoken name.",
+  "tips": [
+    "Link the items into a short story in your head.",
+    "Group items by colour or shape while the list is showing.",
+    "On Relaxed pace you can reopen the list once per round."
+  ],
+  "practises": "Memory Market practises short-term visual recall and telling similar objects apart. It is a game, not a test, and it does not measure memory.",
+  "questions": [
+    {
+      "q": "How long is a round?",
+      "a": "About one to two minutes, with five shopping lists."
+    },
+    {
+      "q": "Is there a timer?",
+      "a": "Only on Standard and Brisk pace. Relaxed pace has no timer."
+    },
+    {
+      "q": "Do I need sound?",
+      "a": "No. Sound is off by default and the game is fully playable without it."
+    }
+  ],
+  "review": {
+    "status": "draft"
+  }
+}
