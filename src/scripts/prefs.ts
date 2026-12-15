@@ -2,7 +2,7 @@
 // the anonymous visit) lives in src/games/framework/progress.ts.
 // Every read and write is wrapped, because storage can be blocked.
 import type { GameSettings, Pace } from '../games/framework/types';
-import { PROGRESS_KEY, VISIT_KEY } from '../games/framework/progress';
+import { GAME_STATE_PREFIX, PROGRESS_KEY, VISIT_KEY } from '../games/framework/progress';
 
 export type { Pace };
 
@@ -57,11 +57,14 @@ export function gameSettings(): GameSettings {
   return { pace: p.pace, sound: p.sound, reducedMotion: prefersReducedMotion() };
 }
 
-/** Remove everything this site stored on the device: settings, progress, visit. */
+/** Remove everything this site stored on the device: settings, progress, visit, game state. */
 export function clearAll(): boolean {
   try {
     localStorage.removeItem(PREFS_KEY);
     localStorage.removeItem(PROGRESS_KEY);
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(GAME_STATE_PREFIX)) localStorage.removeItem(key);
+    }
     sessionStorage.removeItem(VISIT_KEY);
     applyPrefs(defaultPrefs);
     return true;

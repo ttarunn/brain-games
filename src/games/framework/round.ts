@@ -13,8 +13,8 @@
 // the controls, dialogs and results from its state.
 import { createEmitter, randomId, type AbandonReason, type Emit, type NextSlot, type SessionEndReason } from './events';
 import { createFormatters, createTranslator, type Messages } from './i18n';
-import type { ProgressStore } from './progress';
-import type { GameDefinition, GameInstance, GameMeta, GameSettings, RoundResult } from './types';
+import { createGameStorage, type ProgressStore } from './progress';
+import type { GameDefinition, GameInstance, GameMeta, GameSettings, GameStorage, RoundResult } from './types';
 
 export type RoundState = 'ready' | 'loading' | 'error' | 'playing' | 'paused' | 'results';
 
@@ -40,6 +40,8 @@ export interface RoundControllerOptions {
   progress: ProgressStore;
   emit?: Emit;
   clock?: () => number;
+  /** Per-game saved state; defaults to localStorage under "bg.game.<module>". */
+  gameStorage?: (moduleId: string) => GameStorage;
 }
 
 export class RoundController {
@@ -145,6 +147,7 @@ export class RoundController {
         t,
         format: createFormatters(this.opts.locale),
         settings,
+        storage: (this.opts.gameStorage ?? ((id: string) => createGameStorage(id)))(this.definition.id),
         progress: (current, total) => {
           if (token !== this.roundToken) return;
           this.progressNow = { current, total };

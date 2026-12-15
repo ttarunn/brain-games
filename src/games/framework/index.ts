@@ -9,6 +9,7 @@ export type {
   GameInstance,
   GameMeta,
   GameSettings,
+  GameStorage,
   InputMethod,
   Pace,
   RoundResult,

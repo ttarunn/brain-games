@@ -12,6 +12,8 @@
 export const PROGRESS_KEY = 'bg.progress';
 export const VISIT_KEY = 'bg.visit';
 export const VISIT_IDLE_MS = 30 * 60 * 1000;
+/** Per-game saved state lives under "bg.game.<moduleId>". */
+export const GAME_STATE_PREFIX = 'bg.game.';
 
 export interface GameProgress {
   started: number;
@@ -227,3 +229,27 @@ export function createProgressStore(options: ProgressStoreOptions = {}) {
 }
 
 export type ProgressStore = ReturnType<typeof createProgressStore>;
+
+/** Saved state for one game module (ctx.storage). Never throws. */
+export function createGameStorage(moduleId: string, local: StorageLike = resilient(() => globalThis.localStorage)) {
+  const key = `${GAME_STATE_PREFIX}${moduleId}`;
+  const read = (): Record<string, unknown> => {
+    try {
+      const data = JSON.parse(local.getItem(key) ?? '{}');
+      return data && typeof data === 'object' ? data : {};
+    } catch {
+      return {};
+    }
+  };
+  return {
+    get<T>(name: string, fallback: T): T {
+      const value = read()[name];
+      return value === undefined ? fallback : (value as T);
+    },
+    set(name: string, value: unknown): void {
+      const data = read();
+      data[name] = value;
+      local.setItem(key, JSON.stringify(data));
+    },
+  };
+}

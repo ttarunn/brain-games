@@ -15,6 +15,8 @@ The site saves a few things in your browser's local storage, on your device only
 | --- | --- | --- |
 | Your settings (pace, sound, motion, text size) | So games remember how you like to play | Until you clear it |
 | Games you have finished and your best score in each | To suggest new games and show your own best | Until you clear it |
+| Your level in each game, and whether you've seen its example | So each game starts at a fair difficulty | Until you clear it |
+| A random visit number and rounds played this visit | To show how many rounds you've played this visit | Until you close the tab, or 30 minutes idle |
 
 This data never leaves your device. You can delete it at any time from the [ads and cookies](/en/ads-and-cookies/) page or by clearing your browser's site data.
 

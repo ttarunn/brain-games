@@ -57,6 +57,15 @@ export interface RoundResult {
   tip?: string;
 }
 
+/**
+ * Small per-game saved state on this device (for example the player's level,
+ * or whether they've seen the example). JSON values only; never personal data.
+ */
+export interface GameStorage {
+  get<T>(key: string, fallback: T): T;
+  set(key: string, value: unknown): void;
+}
+
 /** What the framework gives a game when it mounts a round. */
 export interface GameContext {
   /** The element the game draws into. The game owns nothing outside it. */
@@ -67,6 +76,8 @@ export interface GameContext {
   t: Translator;
   format: Formatters;
   settings: GameSettings;
+  /** Saved state for this game module, kept on the device between visits. */
+  storage: GameStorage;
   /** Report progress through the round, e.g. progress(3, 10). */
   progress(current: number, total: number): void;
   /** End the round. The framework shows results and records progress. */

@@ -1,8 +1,8 @@
 // Game registration: maps a game id to the module that plays it. Modules load
 // lazily, so a game's code downloads only when the player taps Play.
 //
-// The five MVP games aren't built yet, so they are registered with the Glow
-// Tap placeholder as a stand-in. The shell then shows a "practice round"
+// MVP games that aren't built yet are registered with the Glow Tap
+// placeholder as a stand-in. The shell then shows a "practice round"
 // notice and events report moduleId "glow-tap" with standIn true.
 // When a real game is ready: add src/games/<id>.ts (export default
 // defineGame({...})) and point its entry at it with standIn: false.
@@ -19,6 +19,7 @@ export interface Registration {
 }
 
 const glowTap = () => import('./glow-tap').then((m) => m.default);
+const numberBazaar = () => import('./number-bazaar').then((m) => m.default);
 
 export const registry: Record<string, Registration> = {
   'glow-tap': { module: 'glow-tap', standIn: false, load: glowTap },
@@ -26,7 +27,7 @@ export const registry: Record<string, Registration> = {
   'focus-filter': { module: 'glow-tap', standIn: true, load: glowTap },
   'pattern-pop': { module: 'glow-tap', standIn: true, load: glowTap },
   'mirror-match': { module: 'glow-tap', standIn: true, load: glowTap },
-  'number-bazaar': { module: 'glow-tap', standIn: true, load: glowTap },
+  'number-bazaar': { module: 'number-bazaar', standIn: false, load: numberBazaar },
 };
 
 export function registrationFor(gameId: string): Registration | undefined {

@@ -76,6 +76,9 @@ content/games/ ┴─ meta.ts → GameMeta ┤
   best, active time, last played) and `sessionStorage "bg.visit"` (anonymous visit id,
   rounds this visit; new visit after 30 minutes idle). Falls back to memory if storage
   is blocked.
+- **Saved game state**: `ctx.storage.get(key, fallback)` / `ctx.storage.set(key, value)` keeps small
+  per-game values on the device (`localStorage "bg.game.<module>"`), such as a level or whether the
+  example was seen. Cleared by "Clear saved data".
 - **Localization hooks**: a game calls `ctx.t('key', vars)`; strings come from the
   `ui` block of `content/games/<lang>/<module>.json`. `ctx.format` formats numbers
   and durations. The content check requires the same `ui` keys in every language.
@@ -100,7 +103,9 @@ content/games/ ┴─ meta.ts → GameMeta ┤
 2. Add its in-game strings as a `ui` block in `src/content/games/{hi,en}/<id>.json`.
 3. Point its entry in `src/games/registry.ts` at the module with `standIn: false`.
 4. The shell handles instructions, controls, pause, restart, exit, results, replay,
-   next-game choice, progress, events and ads. `src/games/glow-tap.ts` is a complete example.
+   next-game choice, progress, events and ads. `src/games/glow-tap.ts` is the smallest complete
+   example; `src/games/number-bazaar.ts` is the first real game (puzzle rules in
+   `number-bazaar-engine.ts`, unit-tested in `tests/unit/number-bazaar.test.ts`).
 
 ## Adding a game page or a language
 
