@@ -11,7 +11,13 @@
 // Real full-screen ads between games need approval for Google's H5 Games Ads
 // programme; until then the break only shows a placeholder. Set
 // breaks.enabled to false to remove the break entirely.
-export const adConfig = {
+export interface AdBreakConfig {
+  enabled: boolean;
+  minCompletedRounds: number;
+  everyCompletedRounds: number;
+}
+
+export const adConfig: { readonly breaks: Readonly<AdBreakConfig> } = {
   breaks: {
     enabled: true,
     /** Completed rounds in this visit before the first break can appear. */
@@ -19,4 +25,4 @@ export const adConfig = {
     /** After a break, at least this many more completed rounds before the next. */
     everyCompletedRounds: 2,
   },
-} as const;
+};

@@ -4,7 +4,7 @@
 // or a next game, never during or before a round. Continue and close are
 // available immediately (no countdown), Esc also continues, and the player's
 // choice always goes ahead afterwards: no ad is ever required to keep playing.
-import { adConfig } from '../config/ads';
+import { adConfig, type AdBreakConfig } from '../config/ads';
 
 const KEY = 'bg.adBreak';
 
@@ -22,7 +22,7 @@ function read(): BreakState {
 }
 
 /** Pure rule, exported for tests. */
-export function breakDue(roundsThisVisit: number, lastAt: number, config = adConfig.breaks): boolean {
+export function breakDue(roundsThisVisit: number, lastAt: number, config: Readonly<AdBreakConfig> = adConfig.breaks): boolean {
   if (!config.enabled) return false;
   if (roundsThisVisit < config.minCompletedRounds) return false;
   return roundsThisVisit - lastAt >= config.everyCompletedRounds;
