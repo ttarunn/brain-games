@@ -73,7 +73,7 @@ test('Privacy and Ads pages describe the actual ad setup: none connected, no coo
 
 test('navigation only leads to playable games and skills that have them', () => {
   for (const p of pages.filter((x) => /^\/(en|hi)\/(games\/|skills\/memory\/)?$/.test(x.path))) {
-    expect(/href="\/(en|hi)\/games\/(pattern-pop|mirror-match|glow-tap)\/"/.test(p.html), p.path).toBe(false);
-    expect(/href="\/(en|hi)\/skills\/(logic|planning|words|pattern|spatial)\/"/.test(p.html), p.path).toBe(false);
+    expect(/href="\/(en|hi)\/games\/glow-tap\/"/.test(p.html), p.path).toBe(false);
+    expect(/href="\/(en|hi)\/skills\/(logic|planning|words)\/"/.test(p.html), p.path).toBe(false);
   }
 });

@@ -2,7 +2,7 @@
 // reduced motion, keyboard focus, per-game loading and failed connections.
 import { test, expect, type Page } from '@playwright/test';
 
-const BUILT = ['memory-market', 'echo-steps', 'hidden-route', 'chai-counter', 'focus-filter', 'number-bazaar'];
+const BUILT = ['memory-market', 'echo-steps', 'hidden-route', 'chai-counter', 'focus-filter', 'number-bazaar', 'pattern-pop', 'mirror-match'];
 
 async function play(page: Page) {
   await page.click('[data-play]');
@@ -56,7 +56,7 @@ test('sideways on a short phone, the first boards fit without scrolling', async 
   await page.setViewportSize({ width: 740, height: 360 });
   await page.goto('/hi/games/echo-steps/');
   await expect(page.locator('.rotate-hint')).toBeVisible();
-  for (const [game, board] of [['echo-steps', '.es-pads'], ['hidden-route', '.hr-grid'], ['memory-market', '[data-game-mount]']] as const) {
+  for (const [game, board] of [['echo-steps', '.es-pads'], ['hidden-route', '.hr-grid'], ['memory-market', '[data-game-mount]'], ['pattern-pop', '.pp-options'], ['mirror-match', '.mm2-options']] as const) {
     await page.goto(`/hi/games/${game}/`);
     await play(page);
     await page.waitForTimeout(300);
@@ -69,7 +69,7 @@ test('sideways on a short phone, the first boards fit without scrolling', async 
 
 test('with reduced motion, nothing keeps moving in any game', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const g of [...BUILT, 'pattern-pop']) {
+  for (const g of [...BUILT, 'glow-tap']) {
     await page.goto(`/en/games/${g}/`);
     await play(page);
     const start = page.locator('[data-game-mount] :is(.g-primary, .nb-start):visible').first();

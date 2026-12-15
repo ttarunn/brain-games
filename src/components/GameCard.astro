@@ -1,7 +1,6 @@
 ---
 // The whole card is one link to the game page; nothing else inside is tappable.
-import Diamond from './Diamond.astro';
-import SkillIcon from './SkillIcon.astro';
+import GameCover from './GameCover.astro';
 import SkillTag from './SkillTag.astro';
 import { isNew, lengthBucket, type Game } from '../data/games';
 import { locales, localeInfo, localePath, type Locale } from '../i18n/locales';
@@ -31,10 +30,7 @@ const showNew = isNew(game);
   data-length={lengthBucket(game)}
   data-langs={languages.join(' ')}
 >
-  <div class="badge">
-    <Diamond size={52} />
-    <span class="badge-icon"><SkillIcon skill={game.group} size={20} /></span>
-  </div>
+  <GameCover slug={game.slug} skill={game.group} class="card-cover" />
   <Heading class="name" lang={textLocale !== locale ? localeInfo[textLocale].htmlLang : undefined}>
     <a href={href} hreflang={textLocale !== locale ? localeInfo[textLocale].htmlLang : undefined}>{text.name}</a>
   </Heading>
@@ -59,8 +55,7 @@ const showNew = isNew(game);
   }
   .game-card:hover { border-color: var(--skill); }
   .game-card:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .badge { position: relative; width: 52px; height: 52px; color: var(--skill); }
-  .badge-icon { position: absolute; inset: 0; display: grid; place-items: center; color: var(--skill); }
+  .game-card :global(.card-cover) { aspect-ratio: 16 / 10; margin: calc(var(--s1) * -1) 0 var(--s1); padding: var(--s1); }
   .name { margin: 0; font-size: var(--text-md); line-height: 1.2; }
   .name a { color: var(--ink); text-decoration: none; }
   /* Stretch the heading link over the whole card: one tap target. */

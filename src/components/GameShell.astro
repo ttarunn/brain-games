@@ -4,7 +4,7 @@
 // choice) and the results ad slot. Behaviour: src/scripts/game-shell.ts,
 // which drives src/games/framework/round.ts.
 import Diamond from './Diamond.astro';
-import SkillIcon from './SkillIcon.astro';
+import GameCover from './GameCover.astro';
 import EmptyState from './EmptyState.astro';
 import type { Game } from '../data/games';
 import { localePath, type Locale } from '../i18n/locales';
@@ -50,10 +50,7 @@ const config = {
 
   <div class="stage" data-stage tabindex="-1">
     <div class="view view-ready" data-view="ready">
-      <div class="cover" aria-hidden="true">
-        <Diamond size={120} />
-        <span class="cover-icon"><SkillIcon skill={game.group} size={44} /></span>
-      </div>
+      <GameCover slug={game.slug} skill={game.group} class="cover" />
       <button type="button" class="btn btn-primary play" data-play aria-label={t('home.play', { game: text.name })}>
         {t('shell.play')}
       </button>
@@ -172,8 +169,7 @@ const config = {
   /* Ready */
   .view-ready { padding: var(--s6) var(--s4); text-align: center; }
   .game-shell[data-state='ready'] .view-ready { display: grid; justify-items: center; gap: var(--s4); }
-  .cover { position: relative; color: var(--skill); }
-  .cover-icon { position: absolute; inset: 0; display: grid; place-items: center; }
+  .view-ready :global(.cover) { width: min(100%, 17rem); aspect-ratio: 16 / 10; padding: var(--s2); }
   .play { min-height: 56px; min-width: 60%; font-size: var(--text-md); }
   .game-shell:not([data-enhanced]) .play { display: none; }
   .noscript { margin: 0; }

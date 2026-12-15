@@ -65,6 +65,18 @@ const finish: Record<string, (page: Page) => Promise<void>> = {
     await page.locator('.ff .g-primary').click();
     await page.clock.runFor(61_000);
   },
+  async 'pattern-pop'(page) {
+    for (let i = 0; i < 8; i++) {
+      await page.locator('.pp-option').first().click();
+      await page.locator('.pp-next').click();
+    }
+  },
+  async 'mirror-match'(page) {
+    for (let i = 0; i < 10; i++) {
+      await page.locator('.mm2-option').first().click();
+      await page.locator('.mm2-next').click();
+    }
+  },
   async 'number-bazaar'(page) {
     for (let i = 0; i < 5; i++) {
       const target = Number(await page.locator('.nb-target-value').getAttribute('data-value') ?? await page.locator('.nb-target-value').textContent());
@@ -114,12 +126,14 @@ for (const lang of ['en', 'hi'] as const) {
       expect(clipped, 'clipped button text').toEqual([]);
       const next = await page.locator('[data-next-list] a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
       expect(next).toHaveLength(3);
-      for (const href of next) expect(href).toMatch(new RegExp(`^/${lang}/games/(memory-market|echo-steps|hidden-route|chai-counter|focus-filter|number-bazaar)/$`));
+      for (const href of next) expect(href).toMatch(new RegExp(`^/${lang}/games/(memory-market|echo-steps|hidden-route|chai-counter|focus-filter|number-bazaar|pattern-pop|mirror-match)/$`));
       // No ad inside the game area; the page's content ad stays 150 px or more below it.
       expect(await page.locator('[data-game-shell] .ad-slot:visible').count()).toBe(0);
       const stage = (await page.locator('[data-stage]').boundingBox())!;
       const ad = await page.locator('[data-ad-slot="game-content"]').boundingBox();
       if (ad) expect(ad.y - (stage.y + stage.height)).toBeGreaterThanOrEqual(150);
+      // From the top, so nothing sits behind the sticky header during the scan.
+      await page.evaluate(() => window.scrollTo(0, 0));
       expect(await axe(page)).toEqual([]);
 
       // Exit from results returns to the start; Play starts a fresh round.

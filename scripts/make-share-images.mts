@@ -10,6 +10,7 @@ import { mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { games } from '../src/data/games.ts';
+import { coverSvg } from '../src/data/covers.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p: string) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -39,13 +40,15 @@ const diamond = (size: number) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 1.5V22.5M1.5 12H22.5" stroke="currentColor" stroke-width="1" opacity="0.5"/></svg>`;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-function page(lang: string, o: { colour: string; tint: string; art: string; title: string; text: string; facts: string[]; site: string }) {
+function page(lang: string, o: { colour: string; tint: string; art: string; cover?: string; title: string; text: string; facts: string[]; site: string }) {
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>
 @font-face { font-family: 'Baloo 2'; font-weight: 600; src: url(${fontUrl('baloo2-latin-600.woff2')}) format('woff2'); }
 @font-face { font-family: 'Baloo 2'; font-weight: 600; src: url(${fontUrl('baloo2-deva-600.woff2')}) format('woff2'); unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A830-A83F, U+A8E0-A8FF; }
 * { box-sizing: border-box; margin: 0; }
 body { width: 1200px; height: 630px; background: #fff; color: #1e2440; font-family: system-ui, 'Noto Sans', 'Noto Sans Devanagari', sans-serif; }
-.card { position: absolute; inset: 40px; border-radius: 40px; background: ${o.tint}; border: 6px solid ${o.colour}; display: grid; grid-template-columns: 300px 1fr; align-items: center; padding: 48px 64px 48px 40px; }
+.card { position: absolute; inset: 40px; border-radius: 40px; background: ${o.tint}; border: 6px solid ${o.colour}; display: grid; grid-template-columns: ${o.cover ? '400px' : '300px'} 1fr; gap: ${o.cover ? '40px' : '0'}; align-items: center; padding: 48px 64px 48px 40px; }
+.cover { background: #fff; border-radius: 24px; padding: 16px; border: 3px solid ${o.colour}; }
+.cover svg { display: block; width: 100%; height: auto; }
 .art { position: relative; color: ${o.colour}; display: grid; place-items: center; }
 .art .icon { position: absolute; inset: 0; display: grid; place-items: center; }
 h1 { font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: 84px; line-height: 1.05; margin-bottom: 20px; }
@@ -54,7 +57,7 @@ p { font-size: 34px; line-height: 1.4; color: #2b3150; max-width: 720px; }
 .facts span { font-size: 26px; font-weight: 600; padding: 6px 20px; border-radius: 999px; background: #fff; border: 2px solid ${o.colour}; color: ${o.colour}; }
 .site { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; display: flex; align-items: center; justify-content: flex-end; padding-right: 56px; gap: 10px; font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: 26px; color: #0f6e68; }
 </style></head><body>
-<div class="card"><div class="art">${diamond(240)}<span class="icon">${o.art}</span></div>
+<div class="card">${o.cover ? `<div class="cover">${o.cover}</div>` : `<div class="art">${diamond(240)}<span class="icon">${o.art}</span></div>`}
 <div><h1>${esc(o.title)}</h1><p>${esc(o.text)}</p><div class="facts">${o.facts.map((f) => `<span>${esc(f)}</span>`).join('')}</div></div></div>
 <div class="site">${diamond(28)} ${esc(o.site)}</div>
 </body></html>`;
@@ -88,7 +91,7 @@ for (const lang of locales) {
     const [a, b] = g.minutes;
     const time = (a === b ? ui.card.minutes : ui.card.minutesRange).replace('{min}', String(a)).replace('{max}', String(b));
     await shoot(
-      page(lang, { colour, tint, art: icon(g.group, 96), title: text.name, text: text.pitch, facts: [skills[g.group].name, time, free], site }),
+      page(lang, { colour, tint, art: icon(g.group, 96), cover: coverSvg(g.slug, g.group, { skill: colour, tint, ink: '#1e2440', paper: '#ffffff', accent: '#f2a900' }), title: text.name, text: text.pitch, facts: [skills[g.group].name, time, free], site }),
       join(root, `public/og/${lang}/games/${g.slug}.png`),
     );
   }

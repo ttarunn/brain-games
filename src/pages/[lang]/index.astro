@@ -3,8 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import GameCard from '../../components/GameCard.astro';
 import SkillChips from '../../components/SkillChips.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import Diamond from '../../components/Diamond.astro';
-import SkillIcon from '../../components/SkillIcon.astro';
+import GameCover from '../../components/GameCover.astro';
 import { locales, localeParams, localePath, type Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/t';
 import { gameText, liveGamesIn, isBuilt } from '../../content';
@@ -41,10 +40,7 @@ const more = fresh.length ? fresh : rest.filter((g) => !quick.includes(g)).slice
 
     {featured && featuredText && (
       <section class:list={['featured', `skill-${featured.group}`]} aria-labelledby="featured-name">
-        <div class="featured-art" aria-hidden="true">
-          <Diamond size={96} />
-          <span class="featured-icon"><SkillIcon skill={featured.group} size={36} /></span>
-        </div>
+        <GameCover slug={featured.slug} skill={featured.group} class="featured-art" />
         <div class="featured-body">
           <p class="kicker">{t('home.featuredLabel')}</p>
           <h2 id="featured-name">{featuredText.name}</h2>
@@ -97,15 +93,14 @@ const more = fresh.length ? fresh : rest.filter((g) => !quick.includes(g)).slice
     padding: var(--s4); border-radius: var(--radius);
     background: var(--skill-tint); border: 2px solid var(--skill);
   }
-  .featured-art { position: relative; color: var(--skill); }
-  .featured-icon { position: absolute; inset: 0; display: grid; place-items: center; }
+  .featured :global(.featured-art) { width: 11rem; aspect-ratio: 16 / 10; padding: var(--s1); }
   .featured h2 { margin: 0 0 var(--s1); font-size: var(--text-xl); }
   .kicker { margin: 0; font-size: var(--text-sm); color: var(--ink-soft); }
   .pitch { margin: 0 0 var(--s3); }
   .time { color: var(--ink-soft); white-space: nowrap; }
   @media (max-width: 420px) {
     .featured { grid-template-columns: 1fr; }
-    .featured-art { display: none; }
+    .featured :global(.featured-art) { width: 100%; }
     .featured .btn { width: 100%; }
   }
   .all-link { margin-top: var(--s4); }

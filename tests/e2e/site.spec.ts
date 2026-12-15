@@ -80,10 +80,8 @@ test('language picker keeps you on the same page', async ({ page }) => {
 test('library filters by skill, length and language, with an empty state', async ({ page }) => {
   await page.goto('/en/games/');
   const cards = page.locator('[data-filter-item]:visible');
-  // Every built game: 5 memory/attention games and Number Bazaar. Stand-ins
-  // for unbuilt games (Pattern Pop, Mirror Match) are not listed.
-  await expect(cards).toHaveCount(6);
-  await expect(page.locator('[data-filter-item]', { hasText: 'Pattern Pop' })).toHaveCount(0);
+  // Every built game: memory, attention, pattern, spatial and numbers.
+  await expect(cards).toHaveCount(8);
 
   await page.locator('label.opt', { hasText: 'Numbers' }).click();
   await expect(cards).toHaveCount(1);
@@ -95,11 +93,11 @@ test('library filters by skill, length and language, with an empty state', async
   expect(await visibleAds(page)).toBe(0);
 
   await page.locator('[data-filter-clear]').click();
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(8);
   await expect(page.locator('#library-empty')).toBeHidden();
 
   await page.locator('label.opt', { hasText: 'हिंदी' }).click();
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(8);
   expect(await axe(page)).toEqual([]);
 });
 
@@ -118,9 +116,9 @@ test('game round: no ads while playing, pause works, results show replay, next g
   const contentAd = await page.locator('[data-ad-slot="game-content"]').boundingBox();
   expect(contentAd!.y - (stage!.y + stage!.height)).toBeGreaterThanOrEqual(150);
 
-  // A stand-in (practice round for an unbuilt game) carries no ads at all.
+  // The internal practice game (Glow Tap) carries no ads at all.
   await page.addInitScript(() => sessionStorage.setItem('bg.preview.adBreak', '1'));
-  await page.goto('/en/games/pattern-pop/');
+  await page.goto('/en/games/glow-tap/');
   const shell = page.locator('[data-game-shell]');
   await expect(shell).toHaveAttribute('data-state', 'ready');
   expect(await page.locator('.ad-slot:visible').count()).toBe(0);
@@ -149,6 +147,9 @@ test('game round: no ads while playing, pause works, results show replay, next g
   await expect(next).toHaveCount(3);
   // No ad on the results screen; the first round of a visit never gets a break.
   expect(await page.locator('[data-game-shell] .ad-slot:visible').count()).toBe(0);
+  // Scan from the top: results scroll the page so the tags under the title sit
+  // behind the sticky header, which axe reports as an obscured target.
+  await page.evaluate(() => window.scrollTo(0, 0));
   expect(await axe(page)).toEqual([]);
 
   // Play again: no break yet (only one round completed this visit).
@@ -181,7 +182,7 @@ test('leave game from pause returns to the ready state', async ({ page }) => {
 test('game load failure shows an error state with a working retry', async ({ page }) => {
   let fail = true;
   await page.route('**/glow-tap*', (route) => (fail ? route.abort() : route.continue()));
-  await page.goto('/en/games/pattern-pop/');
+  await page.goto('/en/games/glow-tap/');
   await page.locator('[data-play]').click();
   await expect(page.locator('[data-game-shell]')).toHaveAttribute('data-state', 'error');
   await expect(page.locator('[data-error] h3')).toHaveText("The game didn't load");
@@ -191,7 +192,7 @@ test('game load failure shows an error state with a working retry', async ({ pag
 });
 
 test('keyboard: Play, then play the round with Tab and Enter', async ({ page }) => {
-  await page.goto('/en/games/mirror-match/');
+  await page.goto('/en/games/glow-tap/');
   await page.locator('[data-play]').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-game-shell]')).toHaveAttribute('data-state', 'playing');
@@ -220,7 +221,7 @@ test('no third-party requests and no cookies', async ({ page, context }) => {
   for (const path of ['/', '/hi/', '/en/games/', '/hi/games/memory-market/', '/en/games/chai-counter/', '/en/privacy/']) {
     await page.goto(path);
   }
-  await page.goto('/hi/games/pattern-pop/');
+  await page.goto('/hi/games/glow-tap/');
   await page.locator('[data-play]').click();
   await finishPracticeRound(page);
   expect([...hosts]).toEqual(['localhost:4321']);
@@ -236,7 +237,7 @@ for (const path of ['/hi/games/pattern-pop/', '/en/about/', '/hi/privacy/', '/hi
 
 test('events: started, abandoned (restart and exit), completed, next game, session ended', async ({ page }) => {
   const events = await collectEvents(page);
-  await page.goto('/en/games/pattern-pop/');
+  await page.goto('/en/games/glow-tap/');
   await page.locator('[data-play]').click();
   await page.locator('[data-pause]').click();
   await page.locator('[data-restart]').click();
@@ -251,9 +252,9 @@ test('events: started, abandoned (restart and exit), completed, next game, sessi
   ]);
   expect(before[1].data.reason).toBe('restart');
   expect(before[3].data.reason).toBe('exit');
-  expect(before[0].data).toMatchObject({ moduleId: 'glow-tap', standIn: true, attempt: 1, pace: 'standard' });
+  expect(before[0].data).toMatchObject({ moduleId: 'glow-tap', standIn: false, attempt: 1, pace: 'standard' });
   expect(before[5].data).toMatchObject({ score: 6, total: 6 });
-  expect(new Set(before.map((e) => e.gameId))).toEqual(new Set(['pattern-pop']));
+  expect(new Set(before.map((e) => e.gameId))).toEqual(new Set(['glow-tap']));
   expect(new Set(before.map((e) => e.sessionId)).size).toBe(1);
 
   // Choosing a next game reports the choice, then ends the session.
@@ -298,10 +299,13 @@ test('placeholder game has its own noindex page and is never listed or suggested
   await expect(page.locator('a[href*="glow-tap"]')).toHaveCount(0);
 });
 
-test('stand-in notice shows on MVP games that are not built yet', async ({ page }) => {
-  await page.goto('/en/games/pattern-pop/');
-  await page.locator('[data-play]').click();
-  await expect(page.locator('.stand-in')).toHaveText(/Practice round/);
+test('every MVP game now plays its own game: no practice-round notice', async ({ page }) => {
+  for (const g of ['pattern-pop', 'mirror-match']) {
+    await page.goto(`/en/games/${g}/`);
+    await page.locator('[data-play]').click();
+    await expect(page.locator('[data-game-shell]')).toHaveAttribute('data-stand-in', 'false');
+    await expect(page.locator('.stand-in')).toHaveCount(0);
+  }
 });
 
 test('pace setting reaches the game, and results offer exit back to the start', async ({ page }) => {

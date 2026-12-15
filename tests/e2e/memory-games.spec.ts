@@ -162,7 +162,9 @@ test('Hidden Route: memorise, trace six routes, results; a slip shows the right 
       const [row, col] = route[i];
       if (r === 0 && i === 1) {
         // One deliberate slip on the first route.
-        const wrong = page.locator('.hr-cell:not(.is-start)').filter({ hasNotText: /./ }).first();
+        // A cell that is not on the route (never the right next cell).
+        const onRoute = new Set(route.map(([r2, c2]) => `${r2},${c2}`));
+        const wrong = page.locator('.hr-cell').filter({ hasNotText: /./ }).and(page.locator(`:not(${[...onRoute].map((k) => `[data-r="${k.split(',')[0]}"][data-c="${k.split(',')[1]}"]`).join(',')})`)).first();
         await wrong.click();
         await expect(page.locator(`.hr-cell[data-r="${row}"][data-c="${col}"]`)).toHaveClass(/is-answer/);
         continue;

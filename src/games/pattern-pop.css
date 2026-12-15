@@ -1,0 +1,38 @@
+.pp-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.pp-title { text-align: center; outline: none; }
+.pp .g-sub { text-align: center; }
+.pp-board { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; gap: var(--s2); }
+.pp-board.is-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pp-board.is-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 18rem; margin-inline: auto; }
+.pp-tile {
+  aspect-ratio: 1; display: grid; place-items: center; padding: 4px;
+  background: var(--paper); color: var(--ink);
+  border: 2px solid var(--rule); border-radius: var(--radius-sm);
+}
+.pp-tile svg, .pp-option svg { width: 100%; height: 100%; }
+.pp-tile.is-gap { border: 3px dashed var(--ink-soft); background: var(--skill-tint, var(--paper)); }
+.pp-q { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 600; color: var(--ink-soft); }
+.pp-tile.is-filled { border: 4px double var(--ink); }
+.pp-options-label { margin: 0 0 var(--s2); font-weight: 600; text-align: center; }
+.pp-options { display: grid; gap: var(--s2); grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); max-width: 24rem; margin: 0 auto; }
+.pp-option {
+  position: relative; aspect-ratio: 1; min-height: 64px; padding: var(--s2);
+  background: var(--paper); color: var(--ink); cursor: pointer; touch-action: manipulation;
+  border: 2px solid var(--rule); border-radius: var(--radius);
+}
+.pp-option:hover { border-color: var(--ink-soft); }
+.pp-num { position: absolute; top: 2px; left: 6px; font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); }
+.pp-option[aria-disabled='true'] { cursor: default; }
+.pp-option.is-answer { border: 4px double var(--ink); background: var(--skill-tint, var(--paper)); }
+.pp-option.is-answer::after { content: '✓'; position: absolute; top: 2px; right: 6px; font-weight: 700; }
+.pp-option.is-wrong { border: 3px dashed var(--ink-soft); }
+.pp-option.is-wrong::after { content: '✗'; position: absolute; top: 2px; right: 6px; font-weight: 700; }
+.pp-timer { font-variant-numeric: tabular-nums; color: var(--ink); }
+.pp-next { display: block; max-width: 24rem; margin: var(--s3) auto 0; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .pp .g-sub { display: none; }
+  .pp-board.is-row { max-width: 26rem; margin-inline: auto; }
+  .pp-board.is-grid { max-width: calc(100dvh - 190px); min-width: 10rem; }
+  .pp-options { grid-template-columns: repeat(var(--n, 4), minmax(3.5rem, 4.5rem)); justify-content: center; }
+}

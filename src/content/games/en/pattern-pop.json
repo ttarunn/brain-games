@@ -7,7 +7,7 @@
   "howTo": [
     "Study how the tiles change along the row.",
     "Pick the option that continues the pattern.",
-    "Tap Show why to see the rule."
+    "After each answer, read the line that explains the rule."
   ],
   "controlsText": "Tap only.",
   "accessibilityText": "Partly playable with a screen reader: every tile has a text description.",
@@ -33,5 +33,83 @@
   ],
   "review": {
     "status": "draft"
+  },
+  "ui": {
+    "title": "What goes in the gap?",
+    "helpRow": "The tiles change along the row by a rule.",
+    "helpGrid": "Look across each row and down each column.",
+    "boardRow": "Row of tiles",
+    "boardGrid": "Grid of tiles",
+    "gap": "Missing tile",
+    "optionsLabel": "Pick the tile that fits",
+    "option": "Option {n}: {desc}",
+    "position": "Puzzle {n} of {total}",
+    "score": {
+      "one": "Solved: {count}",
+      "other": "Solved: {count}"
+    },
+    "timer": "{s} s left",
+    "next": "Next puzzle",
+    "seeResults": "See results",
+    "right": "Right. {why}",
+    "wrong": "Not quite. The gap needed {desc}. {why}",
+    "timeUp": "Time is up. The gap needed {desc}. {why}",
+    "why_cycle_shape": "The shapes repeat in the same order.",
+    "why_cycle_fill": "The fills repeat in the same order.",
+    "why_cycle_count": "The number of shapes repeats in the same order.",
+    "why_step_count_up": "Each tile has one more shape than the one before.",
+    "why_step_count_down": "Each tile has one shape fewer than the one before.",
+    "why_step_turn": "The triangle turns a quarter turn each time.",
+    "why_across_shape": "Each column has its own shape.",
+    "why_across_fill": "Each column has its own fill.",
+    "why_across_count": "Each column has its own number of shapes.",
+    "why_down_shape": "Each row has its own shape.",
+    "why_down_fill": "Each row has its own fill.",
+    "why_down_count": "Each row has its own number of shapes.",
+    "shape_circle": {
+      "one": "circle",
+      "other": "circles"
+    },
+    "shape_square": {
+      "one": "square",
+      "other": "squares"
+    },
+    "shape_triangle": {
+      "one": "triangle",
+      "other": "triangles"
+    },
+    "shape_diamond": {
+      "one": "diamond",
+      "other": "diamonds"
+    },
+    "shape_hexagon": {
+      "one": "hexagon",
+      "other": "hexagons"
+    },
+    "count_1": "one",
+    "count_2": "two",
+    "count_3": "three",
+    "count_4": "four",
+    "turn_0": "pointing up",
+    "turn_90": "pointing right",
+    "turn_180": "pointing down",
+    "turn_270": "pointing left",
+    "fill_outline": "outline",
+    "fill_solid": "solid",
+    "fill_striped": "striped",
+    "fill_dotted": "dotted",
+    "joiner": ", ",
+    "wellAll": "You solved all 8 puzzles.",
+    "wellSome": {
+      "one": "You solved {count} puzzle.",
+      "other": "You solved {count} puzzles."
+    },
+    "wellTried": "You saw the rule behind every puzzle. It gets easier with each round.",
+    "levelUp2": "Next round: level 2 adds tiles that count up and turn.",
+    "levelUp3": "Next round: level 3 changes two things at once.",
+    "levelUp4": "Next round: level 4 moves to 3 × 3 grids.",
+    "levelUp5": "Next round: level 5 grids change three things.",
+    "levelDown": "Next round: level {level}, a little gentler.",
+    "tipFeature": "Check one thing at a time: shape, then count, then fill."
   }
 }

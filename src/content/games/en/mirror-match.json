@@ -33,5 +33,42 @@
   ],
   "review": {
     "status": "draft"
+  },
+  "ui": {
+    "title": "Which one is the target, turned?",
+    "target": "Target",
+    "turnLeft": "↺ Turn left",
+    "turnRight": "↻ Turn right",
+    "optionsLabel": "Options",
+    "option": "Option {n}",
+    "position": "Shape {n} of {total}",
+    "score": {
+      "one": "Matched: {count}",
+      "other": "Matched: {count}"
+    },
+    "timer": "{s} s left",
+    "next": "Next shape",
+    "seeResults": "See results",
+    "right": "Yes. That is the target after {turn}.",
+    "wrongFlipped": "That one is flipped: a mirror image. The match was option {n}.",
+    "wrongDifferent": "That is a different shape. The match was option {n}.",
+    "timeUp": "Time is up. The match was option {n}.",
+    "turn_1": "a quarter turn right",
+    "turn_2": "a half turn",
+    "turn_3": "a quarter turn left",
+    "turn_0": "no turn",
+    "wellAll": "You matched all 10 shapes.",
+    "wellSome": {
+      "one": "You matched {count} shape.",
+      "other": "You matched {count} shapes."
+    },
+    "wellTried": "You looked at every shape closely. It gets easier with each round.",
+    "levelUp2": "Next round: level 2 uses five squares and four options.",
+    "levelUp3": "Next round: level 3 uses six squares, and every wrong option is flipped.",
+    "levelUp4": "Next round: level 4 uses seven squares.",
+    "levelUp5": "Next round: level 5 uses eight squares.",
+    "levelDown": "Next round: level {level}, a little gentler.",
+    "tipFlipped": "Follow one corner or bump as you turn. A flipped shape has it on the wrong side.",
+    "tipCorner": "Try the turn buttons to check your answer before you tap."
   }
 }

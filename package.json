@@ -7,6 +7,7 @@
     "build": "npm run check:content && astro build",
     "preview": "astro preview",
     "share-images": "node scripts/make-share-images.mts",
+    "promo-banners": "node scripts/make-promo-banners.mts",
     "check:content": "node scripts/check-content.mjs",
     "check:content:release": "node scripts/check-content.mjs --release",
     "check": "astro check && node scripts/check-content.mjs",

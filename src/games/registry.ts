@@ -25,6 +25,8 @@ const echoSteps = () => import('./echo-steps').then((m) => m.default);
 const hiddenRoute = () => import('./hidden-route').then((m) => m.default);
 const chaiCounter = () => import('./chai-counter').then((m) => m.default);
 const focusFilter = () => import('./focus-filter').then((m) => m.default);
+const patternPop = () => import('./pattern-pop').then((m) => m.default);
+const mirrorMatch = () => import('./mirror-match').then((m) => m.default);
 
 export const registry: Record<string, Registration> = {
   'glow-tap': { module: 'glow-tap', standIn: false, load: glowTap },
@@ -33,8 +35,8 @@ export const registry: Record<string, Registration> = {
   'hidden-route': { module: 'hidden-route', standIn: false, load: hiddenRoute },
   'chai-counter': { module: 'chai-counter', standIn: false, load: chaiCounter },
   'focus-filter': { module: 'focus-filter', standIn: false, load: focusFilter },
-  'pattern-pop': { module: 'glow-tap', standIn: true, load: glowTap },
-  'mirror-match': { module: 'glow-tap', standIn: true, load: glowTap },
+  'pattern-pop': { module: 'pattern-pop', standIn: false, load: patternPop },
+  'mirror-match': { module: 'mirror-match', standIn: false, load: mirrorMatch },
   'number-bazaar': { module: 'number-bazaar', standIn: false, load: numberBazaar },
 };
 
