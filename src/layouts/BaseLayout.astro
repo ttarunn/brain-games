@@ -14,16 +14,20 @@ interface Props {
   alternates: Partial<Record<Locale, string>>;
   jsonLd?: Record<string, unknown>[];
   noindex?: boolean;
+  /** Social-sharing image (site path) and its alt text. Defaults to the language's site card. */
+  image?: { path: string; alt: string };
   skipTarget?: 'content' | 'game';
 }
 
-const { locale, title, description, alternates, jsonLd = [], noindex = false, skipTarget = 'content' } = Astro.props;
+const { locale, title, description, alternates, jsonLd = [], noindex = false, image, skipTarget = 'content' } = Astro.props;
 const t = useTranslations(locale);
 const info = localeInfo[locale];
 const siteName = t('site.name');
 const fullTitle = `${title} | ${siteName}`;
 const site = Astro.site ?? new URL('https://example.com');
 const canonical = new URL(alternates[locale] ?? Astro.url.pathname, site).href;
+const share = image ?? { path: `/og/${locale}/default.png`, alt: t('share.defaultAlt') };
+const shareUrl = new URL(share.path, site).href;
 const ogLocaleAlternates = locales.filter((l) => l !== locale && alternates[l]).map((l) => localeInfo[l].ogLocale);
 ---
 <!doctype html>
@@ -33,7 +37,7 @@ const ogLocaleAlternates = locales.filter((l) => l !== locale && alternates[l]).
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     <link rel="canonical" href={canonical} />
     {locales.filter((l) => alternates[l]).map((l) => (
       <link rel="alternate" hreflang={localeInfo[l].htmlLang} href={new URL(alternates[l]!, site).href} />
@@ -52,6 +56,16 @@ const ogLocaleAlternates = locales.filter((l) => l !== locale && alternates[l]).
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={info.ogLocale} />
     {ogLocaleAlternates.map((l) => <meta property="og:locale:alternate" content={l} />)}
+    <meta property="og:image" content={shareUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={share.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareUrl} />
+    <meta name="twitter:image:alt" content={share.alt} />
     <!-- Apply saved display settings before first paint. Key must match src/scripts/prefs.ts. -->
     <script is:inline>
       try {

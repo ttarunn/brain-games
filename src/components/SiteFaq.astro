@@ -1,0 +1,34 @@
+---
+// Plain answers to the questions people ask before playing: account, cost,
+// ads, languages, download and what the games can't do. Visible text only;
+// no FAQPage markup (Google stopped showing FAQ rich results in May 2026,
+// and answer engines read the visible headings and paragraphs).
+import { localePath, type Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/t';
+
+interface Props {
+  locale: Locale;
+  headingLevel?: 'h2' | 'h3';
+}
+const { locale, headingLevel = 'h2' } = Astro.props;
+const t = useTranslations(locale);
+const keys = ['account', 'free', 'ads', 'languages', 'download', 'claims'] as const;
+const H = headingLevel;
+const Q = headingLevel === 'h2' ? 'h3' : 'h4';
+---
+<section class="section readable site-faq" aria-labelledby="faq-title">
+  <H id="faq-title">{t('faq.title')}</H>
+  {keys.map((k) => (
+    <div class="qa">
+      <Q>{t(`faq.${k}.q`)}</Q>
+      <p>{t(`faq.${k}.a`)}</p>
+      {k === 'ads' && <p><a href={localePath(locale, 'ads-and-cookies')}>{t('faq.adsLink')}</a></p>}
+    </div>
+  ))}
+</section>
+
+<style>
+  .qa :is(h3, h4) { font-size: var(--text-base); font-family: var(--font-body); font-weight: 700; margin: var(--s4) 0 var(--s1); }
+  .qa p { margin: 0 0 var(--s1); }
+  .qa a { display: inline-flex; align-items: center; min-height: var(--tap); }
+</style>

@@ -8,7 +8,7 @@ import SkillIcon from '../../../../components/SkillIcon.astro';
 import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
 import { locales, localePath, type Locale } from '../../../../i18n/locales';
 import { useTranslations } from '../../../../i18n/t';
-import { gameText, liveGamesIn, skillTexts } from '../../../../content';
+import { gameText, indexableGamesIn, liveGamesIn, skillTexts } from '../../../../content';
 import { skillIds, type SkillId } from '../../../../data/skills';
 import { breadcrumbLd, itemListLd } from '../../../../lib/seo';
 
@@ -23,6 +23,17 @@ const site = Astro.site!;
 const text = skillTexts(locale)[skill];
 const list = liveGamesIn(locale).filter((g) => g.group === skill);
 const path = localePath(locale, `skills/${skill}`);
+// Index the page only if it lists at least one game that really plays.
+const indexed = indexableGamesIn(locale).filter((g) => g.group === skill);
+const skillLower = locale === 'en' ? text.name.toLocaleLowerCase('en') : text.name;
+// The description names the games the page shows. Hindi joins the last two
+// names with "और" and no comma, which Intl's Hindi list format adds.
+const names = new Intl.ListFormat(locale, { type: 'conjunction' })
+  .format(list.map((g) => gameText(locale, g.slug)!.name))
+  .replace(/, (और) /, ' $1 ');
+const description = list.length
+  ? t('skill.metaDescription', { count: list.length, list: names, skillLower })
+  : t('skill.metaDescriptionEmpty', { skill: text.name });
 const alternates = Object.fromEntries(locales.map((l) => [l, localePath(l, `skills/${skill}`)]));
 const crumbs = [
   { label: t('nav.home'), href: localePath(locale) },
@@ -31,13 +42,13 @@ const crumbs = [
 ---
 <BaseLayout
   locale={locale}
-  title={t('skill.metaTitle', { skill: text.name })}
-  description={t('skill.metaDescription', { skill: text.name })}
+  title={t('skill.metaTitle', { skillLower })}
+  description={description}
   alternates={alternates}
-  noindex={list.length === 0}
+  noindex={indexed.length === 0}
   jsonLd={[
-    breadcrumbLd(site, [...crumbs.map((c) => ({ name: c.label, path: c.href })), { name: text.name, path }]),
-    ...(list.length ? [itemListLd(site, list.map((g) => ({ name: gameText(locale, g.slug)!.name, path: localePath(locale, `games/${g.slug}`) })))] : []),
+    breadcrumbLd(site, [...crumbs.map((c) => ({ name: c.label, path: c.href })), { name: t('skill.h1', { skill: text.name }), path }]),
+    ...(indexed.length ? [itemListLd(site, indexed.map((g) => ({ name: gameText(locale, g.slug)!.name, path: localePath(locale, `games/${g.slug}`) })))] : []),
   ]}
 >
   <div class:list={['container', `skill-${skill}`]}>

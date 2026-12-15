@@ -7,7 +7,7 @@ import SkillIcon from '../../../components/SkillIcon.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { locales, localeInfo, localeParams, localePath, type Locale } from '../../../i18n/locales';
 import { messagesFor, useTranslations } from '../../../i18n/t';
-import { gameLanguages, gameText, skillTexts } from '../../../content';
+import { gameLanguages, gameText, skillTexts, isBuilt } from '../../../content';
 import { games } from '../../../data/games';
 import { skillIds } from '../../../data/skills';
 import { breadcrumbLd, itemListLd } from '../../../lib/seo';
@@ -38,8 +38,9 @@ for (const group of groups.slice(0, -1)) {
 }
 if (adAfter.size === 0 && groups.length > 1) adAfter.add(groups[0].id);
 
+// ItemList names only indexed games (not stand-ins), matching the sitemap.
 const listItems = live
-  .filter((g) => gameText(locale, g.slug))
+  .filter((g) => gameText(locale, g.slug) && isBuilt(g.slug))
   .map((g) => ({ name: gameText(locale, g.slug)!.name, path: localePath(locale, `games/${g.slug}`) }));
 ---
 <BaseLayout

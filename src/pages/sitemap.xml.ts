@@ -1,11 +1,12 @@
 import type { APIRoute } from 'astro';
 import { locales, localeInfo, localePath, type Locale } from '../i18n/locales';
-import { gameLanguages, infoPageSlugs, liveGamesIn } from '../content';
+import { gameLanguages, indexableGamesIn, infoPageSlugs, isBuilt } from '../content';
 import { games } from '../data/games';
 import { skillIds } from '../data/skills';
 
 // Every indexable page, with hreflang alternates for each language version.
-// Skill pages with no live games are noindex, so they're left out.
+// Noindex pages are left out: skill pages with no built games, stand-in
+// games and the internal placeholder.
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://example.com');
   const abs = (p: string) => new URL(p, base).href;
@@ -15,11 +16,11 @@ export const GET: APIRoute = ({ site }) => {
   entries.push({ paths: Object.fromEntries(locales.map((l) => [l, localePath(l, 'games')])) });
   for (const skill of skillIds) {
     const paths = Object.fromEntries(
-      locales.filter((l) => liveGamesIn(l).some((g) => g.group === skill)).map((l) => [l, localePath(l, `skills/${skill}`)]),
+      locales.filter((l) => indexableGamesIn(l).some((g) => g.group === skill)).map((l) => [l, localePath(l, `skills/${skill}`)]),
     );
     if (Object.keys(paths).length) entries.push({ paths });
   }
-  for (const game of games.filter((g) => g.status === 'live')) {
+  for (const game of games.filter((g) => g.status === 'live' && isBuilt(g.slug))) {
     const langs = gameLanguages(game.slug, locales);
     if (langs.length) entries.push({ paths: Object.fromEntries(langs.map((l) => [l, localePath(l, `games/${game.slug}`)])), lastmod: game.updatedOn });
   }

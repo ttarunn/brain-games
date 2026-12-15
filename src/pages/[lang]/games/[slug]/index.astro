@@ -2,7 +2,7 @@
 // Shared game page. Order follows the SEO/AEO outline: h1, answer-first
 // paragraph, the game, how to play, facts, then tips, what it practises,
 // questions and related games. One content ad sits after the instructions,
-// well below Play; the results ad lives inside the shell.
+// well below Play. Between games, an optional break may appear (GameShell).
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import GameShell from '../../../../components/GameShell.astro';
 import GameSettings from '../../../../components/GameSettings.astro';
@@ -15,10 +15,10 @@ import SkillChips from '../../../../components/SkillChips.astro';
 import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
 import { locales, localePath, type Locale } from '../../../../i18n/locales';
 import { useTranslations } from '../../../../i18n/t';
-import { gameLanguages, gameText, liveGamesIn, skillTexts } from '../../../../content';
+import { gameLanguages, gameText, isBuilt, liveGamesIn, skillTexts } from '../../../../content';
 import { playableGames, gameBySlug } from '../../../../data/games';
 import { minutesLabel } from '../../../../lib/format';
-import { breadcrumbLd, videoGameLd } from '../../../../lib/seo';
+import { breadcrumbLd, gameShareImage, videoGameLd } from '../../../../lib/seo';
 
 export function getStaticPaths() {
   // Live games and internal placeholders get pages; placeholders are noindex.
@@ -43,7 +43,12 @@ const related = [
   ...live.filter((g) => g.group === game.group),
   ...live,
 ].filter((g, i, all): g is NonNullable<typeof g> => !!g && all.indexOf(g) === i).slice(0, 3);
-const hasSameSkill = live.some((g) => g.group === game.group);
+const allSameSkill = related.every((g) => g.group === game.group);
+// Indexed only when the page's game really plays: placeholders and stand-ins
+// (unbuilt games running the Glow Tap practice round) are noindex and carry
+// no VideoGame markup, since the page text describes a game that isn't there yet.
+const indexable = game.status === 'live' && isBuilt(game.slug);
+const shareImage = gameShareImage(locale, game.slug);
 
 const crumbs = [
   { label: t('nav.home'), href: localePath(locale) },
@@ -57,10 +62,11 @@ const crumbs = [
   description={text.metaDescription}
   alternates={alternates}
   skipTarget="game"
-  noindex={game.status !== 'live'}
+  noindex={!indexable}
+  image={shareImage ? { path: shareImage, alt: `${text.name}: ${text.pitch}` } : undefined}
   jsonLd={[
     breadcrumbLd(site, [...crumbs.map((c) => ({ name: c.label, path: c.href })), { name: text.name, path }]),
-    videoGameLd(site, game, text, path, skillName, languages),
+    ...(indexable ? [videoGameLd(site, game, text, path, skillName, languages, shareImage)] : []),
   ]}
 >
   <div class:list={['container', `skill-${game.group}`]}>
@@ -102,7 +108,7 @@ const crumbs = [
 
     {related.length > 0 && (
       <section class="section" aria-labelledby="more-title">
-        <h2 id="more-title">{hasSameSkill ? t('game.more', { skill: skillName }) : t('game.otherSkills')}</h2>
+        <h2 id="more-title">{allSameSkill ? t('game.more', { skill: skillName }) : t('game.related')}</h2>
         <ul class="card-grid">{related.map((g) => <li><GameCard locale={locale} game={g} /></li>)}</ul>
       </section>
     )}

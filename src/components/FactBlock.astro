@@ -2,7 +2,7 @@
 // Small, consistent facts table: easy to scan, and easy for search engines
 // and AI assistants to quote correctly.
 import type { Game } from '../data/games';
-import { localeInfo, type Locale } from '../i18n/locales';
+import { localeInfo, localePath, type Locale } from '../i18n/locales';
 import { useTranslations } from '../i18n/t';
 import { minutesLabel } from '../lib/format';
 
@@ -20,6 +20,7 @@ const rows = [
   [t('game.factInputs'), game.inputs.map((i) => t(`game.inputs.${i}`)).join(', ')],
   [t('game.factLanguages'), languages.map((l) => localeInfo[l].nativeName).join(', ')],
   [t('game.factCost'), t('game.factCostValue')],
+  [t('game.factAccount'), t('game.factAccountValue')],
   [t('game.factSound'), t('game.factSoundValue')],
   [t('game.factScreenReader'), t(`game.screenReader.${game.screenReader}`)],
 ];
@@ -29,6 +30,10 @@ const rows = [
   <table>
     <tbody>
       {rows.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}
+      <tr>
+        <th scope="row">{t('game.factAds')}</th>
+        <td>{t('game.factAdsValue')} <a href={localePath(locale, 'ads-and-cookies')}>{t('game.factAdsLink')}</a></td>
+      </tr>
     </tbody>
   </table>
 </section>

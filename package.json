@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "build": "npm run check:content && astro build",
     "preview": "astro preview",
+    "share-images": "node scripts/make-share-images.mts",
     "check:content": "node scripts/check-content.mjs",
     "check:content:release": "node scripts/check-content.mjs --release",
     "check": "astro check && node scripts/check-content.mjs",

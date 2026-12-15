@@ -29,7 +29,8 @@
     "description": "Short, original brain games you can play free on your phone, in Hindi or English. No download, no sign-up.",
     "lead": "Short, original puzzles for your phone. No download, no sign-up.",
     "choose": "Choose your language",
-    "enter": "Play in English"
+    "enter": "Play in English",
+    "metaDescription": "Short, free brain games for your phone. No sign-up."
   },
   "home": {
     "metaTitle": "Free brain games in Hindi and English",
@@ -46,7 +47,7 @@
     "aboutText": "Every game runs in your browser in short rounds of one to three minutes. Your settings stay on this phone. The games are for fun and practice; they don't measure intelligence."
   },
   "library": {
-    "metaTitle": "Free brain games: memory, logic, maths and more",
+    "metaTitle": "Free brain games: memory, attention, numbers",
     "metaDescription": "Browse every free brain game by skill, round length and language. Short rounds, playable on any phone, no sign-up.",
     "h1": "Free brain games",
     "intro": "Pick a game by skill, by how long a round takes, or by language.",
@@ -70,8 +71,11 @@
     "onlyIn": "Only in {language}"
   },
   "skill": {
-    "metaTitle": "Free {skill} games, play online",
-    "metaDescription": "Free {skill} games in short rounds. Play online in Hindi or English, no download or sign-up.",
+    "metaTitle": "Free {skillLower} games to play online",
+    "metaDescription": {
+      "one": "Play {list}, a free {skillLower} game in short rounds. No download or sign-up, in Hindi or English.",
+      "other": "Play {count} free {skillLower} games in short rounds: {list}. No download or sign-up, in Hindi or English."
+    },
     "h1": "{skill} games",
     "count": {
       "one": "{count} game",
@@ -82,7 +86,8 @@
     "others": "Other skills",
     "emptyTitle": "Games for this skill are coming soon",
     "emptyText": "We're still building these. In the meantime, try a game from another skill.",
-    "emptyCta": "Browse all games"
+    "emptyCta": "Browse all games",
+    "metaDescriptionEmpty": "{skill} games are coming soon. Meanwhile, play other free brain games in short rounds, in Hindi or English."
   },
   "card": {
     "minutes": "~{min} min",
@@ -116,7 +121,13 @@
       "swipe": "Swipe",
       "drag": "Drag",
       "keyboard": "Keyboard"
-    }
+    },
+    "related": "More games to try",
+    "factAds": "Ads",
+    "factAdsValue": "Never during a round.",
+    "factAdsLink": "How ads work",
+    "factAccount": "Account",
+    "factAccountValue": "Not needed"
   },
   "shell": {
     "stageLabel": "Game",
@@ -188,5 +199,36 @@
     "text": "This page doesn't exist or has moved. The games are still here.",
     "home": "Go to the home page",
     "games": "See all games"
+  },
+  "share": {
+    "defaultAlt": "Brain Games: short brain games for your phone, free, in Hindi and English"
+  },
+  "faq": {
+    "title": "Common questions",
+    "adsLink": "Read how ads and cookies work",
+    "account": {
+      "q": "Do I need an account?",
+      "a": "No. There is no sign-up or login. Your settings and scores stay in this browser on your phone, and clearing your browser data removes them."
+    },
+    "free": {
+      "q": "Is it free?",
+      "a": "Yes, every game is free. Labelled ads on some pages pay for the site."
+    },
+    "ads": {
+      "q": "Will an ad interrupt my game?",
+      "a": "No. Ads never appear during a round. They sit between groups of games and on some information pages, always labelled \"Advertisement\". After you finish at least two rounds, an ad may appear between games, with a Continue button and a close button that work straight away."
+    },
+    "languages": {
+      "q": "Which languages can I play in?",
+      "a": "Hindi and English. Switch at any time with the language buttons at the top of the page."
+    },
+    "download": {
+      "q": "Do I need to download anything?",
+      "a": "No. The games run in your phone's browser, and each game's code loads only when you tap Play."
+    },
+    "claims": {
+      "q": "Do these games improve memory or intelligence?",
+      "a": "We don't claim that. The games are for fun and practice. They don't measure or improve memory or intelligence, and they aren't a medical test."
+    }
   }
 }

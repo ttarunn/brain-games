@@ -7,22 +7,23 @@ import Diamond from '../../components/Diamond.astro';
 import SkillIcon from '../../components/SkillIcon.astro';
 import { locales, localeParams, localePath, type Locale } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/t';
-import { gameText, liveGamesIn } from '../../content';
+import { gameText, liveGamesIn, isBuilt } from '../../content';
+import SiteFaq from '../../components/SiteFaq.astro';
 import { isNew } from '../../data/games';
 import { minutesLabel } from '../../lib/format';
-import { websiteLd } from '../../lib/seo';
 
 export const getStaticPaths = localeParams;
 
 const locale = Astro.params.lang as Locale;
 const t = useTranslations(locale);
-const site = Astro.site!;
 const alternates = Object.fromEntries(locales.map((l) => [l, localePath(l)]));
 
 const live = liveGamesIn(locale);
-// Featured game: the first live game in this list that exists in this language.
-const featuredOrder = ['pattern-pop', 'memory-market', 'number-bazaar'];
-const featured = featuredOrder.map((s) => live.find((g) => g.slug === s)).find(Boolean) ?? live[0];
+// Featured game: the first built game in this list that exists in this
+// language. Stand-ins (practice rounds for unbuilt games) are never featured.
+const featuredOrder = ['memory-market', 'number-bazaar', 'pattern-pop'];
+const built = live.filter((g) => isBuilt(g.slug));
+const featured = featuredOrder.map((s) => built.find((g) => g.slug === s)).find(Boolean) ?? built[0] ?? live[0];
 const featuredText = featured ? gameText(locale, featured.slug)! : undefined;
 const rest = live.filter((g) => g !== featured);
 const quick = rest.filter((g) => g.minutes[1] <= 2).slice(0, 4);
@@ -34,7 +35,6 @@ const more = fresh.length ? fresh : rest.filter((g) => !quick.includes(g)).slice
   title={t('home.metaTitle')}
   description={t('home.metaDescription')}
   alternates={alternates}
-  jsonLd={[websiteLd(site, locale, t('site.name'), t('home.metaDescription'))]}
 >
   <div class="container">
     <h1 class="home-title">{t('home.h1')}</h1>
@@ -85,6 +85,8 @@ const more = fresh.length ? fresh : rest.filter((g) => !quick.includes(g)).slice
       <h2 id="about-title">{t('home.aboutTitle')}</h2>
       <p>{t('home.aboutText')}</p>
     </section>
+
+    <SiteFaq locale={locale} />
   </div>
 </BaseLayout>
 

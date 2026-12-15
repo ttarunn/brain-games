@@ -1,6 +1,7 @@
 import type { Locale } from '../i18n/locales';
 import type { SkillId } from '../data/skills';
 import { games, type Game } from '../data/games';
+import { registry } from '../games/registry';
 
 // Typed access to per-language content files. The content check script
 // (scripts/check-content.mjs) validates the same files before every build.
@@ -51,6 +52,21 @@ export function skillTexts(locale: Locale): SkillTexts {
   const texts = skillModules[`./skills/${locale}.json`];
   if (!texts) throw new Error(`Missing skill texts for locale "${locale}"`);
   return texts;
+}
+
+/**
+ * True when a game runs its own module. Stand-ins (an unbuilt game that
+ * plays the Glow Tap practice round) stay playable but are kept out of
+ * search: their page text describes a game that isn't there yet.
+ */
+export function isBuilt(slug: string): boolean {
+  const reg = registry[slug];
+  return !!reg && !reg.standIn;
+}
+
+/** Live, built games with text in this locale: the only game pages that are indexed. */
+export function indexableGamesIn(locale: Locale): Game[] {
+  return liveGamesIn(locale).filter((g) => isBuilt(g.slug));
 }
 
 /** Live games that have text in this locale. */
