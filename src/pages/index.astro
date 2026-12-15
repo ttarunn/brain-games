@@ -6,6 +6,7 @@ import Diamond from '../components/Diamond.astro';
 import { locales, localeInfo, localePath } from '../i18n/locales';
 import { useTranslations } from '../i18n/t';
 import { websiteLd } from '../lib/seo';
+import { adConfig } from '../config/ads';
 
 const site = Astro.site ?? new URL('https://example.com');
 const tHi = useTranslations('hi');
@@ -63,8 +64,8 @@ const blocks = locales.map((l) => ({ locale: l, t: useTranslations(l), info: loc
           <a class="btn btn-primary btn-block" href={localePath(locale)} hreflang={info.htmlLang}>{t('landing.enter')}</a>
         </section>
       ))}
-      <p class="footer-line" lang="hi">{tHi('site.footerLine')}</p>
-      <p class="footer-line" lang="en">{tEn('site.footerLine')}</p>
+      <p class="footer-line" lang="hi">{tHi(adConfig.network ? 'site.footerLineAds' : 'site.footerLine')}</p>
+      <p class="footer-line" lang="en">{tEn(adConfig.network ? 'site.footerLineAds' : 'site.footerLine')}</p>
     </main>
   </body>
 </html>

@@ -1,8 +1,9 @@
 {
   "site": {
     "name": "Brain Games",
-    "footerLine": "Free to play. Supported by ads. No sign-up.",
-    "updated": "Updated {date}"
+    "footerLine": "Free to play. No sign-up.",
+    "updated": "Updated {date}",
+    "footerLineAds": "Free to play. Supported by ads. No sign-up."
   },
   "nav": {
     "skipToContent": "Skip to content",

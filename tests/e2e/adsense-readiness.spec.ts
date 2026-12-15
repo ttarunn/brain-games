@@ -67,6 +67,8 @@ test('Privacy and Ads pages describe the actual ad setup: none connected, no coo
   expect(ads).not.toContain('short ad break may appear');
   const home = pages.find((p) => p.path === '/en/')!.html;
   expect(home).not.toContain('an ad may appear between games');
+  // Nothing says the site is "supported by ads" while no ads run.
+  for (const p of pages) expect(/Supported by ads|विज्ञापनों से चलता है/.test(p.html), p.path).toBe(false);
 });
 
 test('navigation only leads to playable games and skills that have them', () => {
