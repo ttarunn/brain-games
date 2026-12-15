@@ -1,0 +1,67 @@
+{
+  "name": "Hidden Route",
+  "pitch": "A path flashes across a grid of lanes; trace it from memory.",
+  "metaTitle": "Hidden Route: a 2-minute route memory game",
+  "metaDescription": "A route flashes across a grid, then hides. Trace it cell by cell from memory. Six routes a round, free, no sign-up.",
+  "answerFirst": "Hidden Route is a free memory game that takes one to two minutes. A connected route of numbered cells shows on a grid for a few seconds, then hides. Starting from the marked cell, tap the route in order. A wrong cell shows you the right one, and you carry on.",
+  "howTo": [
+    "Watch the numbered route on the grid.",
+    "When it hides, tap the cells in order.",
+    "A slip shows the right cell; carry on."
+  ],
+  "controlsText": "Tap, or use arrow keys and Enter on a keyboard.",
+  "accessibilityText": "Partly playable with a screen reader: the route is read out by row and column.",
+  "tips": [
+    "Remember the turns, not every cell.",
+    "Notice where the route starts and ends.",
+    "On Relaxed pace you can see the route again once per round."
+  ],
+  "practises": "Hidden Route practises remembering where things were. It does not measure spatial memory.",
+  "questions": [
+    {
+      "q": "How long is a round?",
+      "a": "About one to two minutes, with six routes."
+    },
+    {
+      "q": "What happens if I tap the wrong cell?",
+      "a": "The right cell is shown and you continue from there. Only that step is missed."
+    },
+    {
+      "q": "Is there a timer?",
+      "a": "Only for looking at the route. Tracing it is never timed."
+    }
+  ],
+  "ui": {
+    "gridLabel": "Route grid",
+    "showAgain": "Show the route again",
+    "cell": "Row {row}, column {col}",
+    "cellShort": "row {row} column {col}",
+    "routeStep": "step {n}",
+    "startMark": "start",
+    "doneMark": "traced",
+    "wrongMark": "not on the route",
+    "answerMark": "the route went here",
+    "memorise": "Remember the route",
+    "trace": "Trace the route",
+    "routeSaid": "The route: {cells}.",
+    "tracePrompt": "Tap step {n}.",
+    "correct": "Step {n}: right.",
+    "wrong": "Step {n} was row {row}, column {col}. Carry on from there.",
+    "score": "Right: {right} of {total}",
+    "routeResult": "Traced {right} of {total} steps",
+    "next": "Next route",
+    "finish": "See results",
+    "routeOf": "Route {n} of {total}",
+    "levelUp": "Next round: level {level}, a {size}×{size} grid and {count}-cell routes.",
+    "levelDown": "Next round: level {level}, a little gentler.",
+    "tipCorners": "Remember the turns, not every cell: \"right, down, right\".",
+    "wellAll": "You traced every route without a slip.",
+    "wellSome": {
+      "one": "You traced {count} of {total} steps right.",
+      "other": "You traced {count} of {total} steps right."
+    }
+  },
+  "review": {
+    "status": "draft"
+  }
+}

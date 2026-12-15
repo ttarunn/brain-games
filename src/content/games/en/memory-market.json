@@ -7,9 +7,9 @@
   "howTo": [
     "Look at the shopping list while it is shown.",
     "Tap each listed item in the market stall.",
-    "Find them all to finish the list."
+    "Find them all; three wrong taps end the list."
   ],
-  "controlsText": "Tap only. Works one-handed.",
+  "controlsText": "Tap, or use Tab and Enter on a keyboard.",
   "accessibilityText": "Partly playable with a screen reader: every item has a spoken name.",
   "tips": [
     "Link the items into a short story in your head.",
@@ -24,13 +24,77 @@
     },
     {
       "q": "Is there a timer?",
-      "a": "Only on Standard and Brisk pace. Relaxed pace has no timer."
+      "a": "The list hides after a few seconds, or when you tap \"I'm ready\". Finding the items is never timed. Relaxed pace shows the list longer."
     },
     {
       "q": "Do I need sound?",
       "a": "No. Sound is off by default and the game is fully playable without it."
     }
   ],
+  "ui": {
+    "ready": "I'm ready",
+    "findTitle": "Find the things from your list",
+    "stallLabel": "Market stall",
+    "lookAgain": "Look again",
+    "lookAgainTitle": "Here is your list again",
+    "wasOnList": "Your list was:",
+    "rememberTitle": {
+      "one": "Remember this {count} thing",
+      "other": "Remember these {count} things"
+    },
+    "hidingIn": "Hiding in {s}…",
+    "leftToFind": {
+      "one": "{count} more to find",
+      "other": "{count} more to find"
+    },
+    "misses": "Misses: {count} of {max}",
+    "findPrompt": "Tap each thing that was on your list.",
+    "foundLabel": "{name}, found",
+    "wrongLabel": "{name}, not on the list",
+    "found": "{name}: found!",
+    "notOnList": "{name} wasn't on the list.",
+    "listResult": "Found {found} of {total}",
+    "markFound": "found",
+    "markMissed": "missed",
+    "next": "Next list",
+    "finish": "See results",
+    "levelUp": "Next round: level {level}, with {count} things to remember.",
+    "levelDown": "Next round: level {level}, a little gentler.",
+    "tipStory": "Link the things into a short story while the list is showing.",
+    "wellAll": "You found every thing on every list.",
+    "wellSome": {
+      "one": "You found {count} of {total} things.",
+      "other": "You found {count} of {total} things."
+    },
+    "item_apple": "Apple",
+    "item_tomato": "Tomato",
+    "item_ball": "Ball",
+    "item_egg": "Egg",
+    "item_banana": "Banana",
+    "item_chilli": "Chilli",
+    "item_carrot": "Carrot",
+    "item_cup": "Cup",
+    "item_glass": "Glass",
+    "item_bowl": "Bowl",
+    "item_bucket": "Bucket",
+    "item_plate": "Plate",
+    "item_spoon": "Spoon",
+    "item_key": "Key",
+    "item_pencil": "Pencil",
+    "item_umbrella": "Umbrella",
+    "item_bell": "Bell",
+    "item_diya": "Diya",
+    "item_kite": "Kite",
+    "item_book": "Book",
+    "item_bag": "Bag",
+    "item_bottle": "Bottle",
+    "item_clock": "Clock",
+    "item_shoe": "Shoe",
+    "item_fish": "Fish",
+    "item_leaf": "Leaf",
+    "item_flower": "Flower",
+    "item_star": "Star"
+  },
   "review": {
     "status": "draft"
   }

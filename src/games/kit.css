@@ -1,0 +1,41 @@
+/* Shared styles for game modules (loaded with a game's code on Play).
+   States never rely on colour alone: they combine border style, icons and
+   text labels. */
+.g { width: 100%; max-width: 32rem; margin: 0 auto; }
+.g [hidden] { display: none !important; }
+.g-panel { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s4); }
+.g-title { margin: 0 0 var(--s2); font-size: var(--text-lg); outline: none; }
+.g-sub { margin: 0 0 var(--s3); color: var(--ink-soft); }
+.g-status { min-height: 3em; margin: var(--s3) 0; text-align: center; font-weight: 600; }
+.g-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2); margin-bottom: var(--s3); font-size: var(--text-sm); color: var(--ink-soft); }
+.g-row strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.g-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--s2); margin-top: var(--s3); }
+.g-tool {
+  min-height: var(--tap); padding: 0 var(--s4); border-radius: var(--pill); cursor: pointer;
+  background: var(--paper); border: 1px solid var(--rule); font-weight: 600; color: var(--ink);
+}
+.g-tool:disabled { opacity: 0.5; cursor: not-allowed; }
+.g-primary { width: 100%; margin-top: var(--s3); }
+.g-done { text-align: center; }
+.g-done ul { list-style: none; padding: 0; margin: 0 0 var(--s2); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
+
+/* Item tiles: icon + name. */
+.g-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g-tile {
+  position: relative; width: 100%; min-height: 76px; padding: var(--s2) 2px;
+  display: grid; justify-items: center; align-content: center; gap: 2px;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--rule); border-radius: var(--radius);
+  font-size: var(--text-sm); line-height: 1.2; cursor: pointer; touch-action: manipulation;
+}
+.g-tile svg { color: var(--ink); }
+.g-tile.is-found { border: 4px double var(--ink); }
+.g-tile.is-found::after, .g-tile.is-wrong::after {
+  position: absolute; top: 2px; right: 6px; font-weight: 700; font-size: 1rem;
+}
+.g-tile.is-found::after { content: '✓'; }
+.g-tile.is-wrong { border-style: dashed; opacity: 0.65; }
+.g-tile.is-wrong::after { content: '✗'; }
+.g-tile.is-missed { border-style: dotted; border-width: 3px; }
+.g-tile[disabled] { cursor: default; }
+.g-mark { font-size: 0.75rem; color: var(--ink-soft); }

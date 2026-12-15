@@ -1,0 +1,39 @@
+.ff-defs { position: absolute; }
+.ff-rule {
+  display: flex; align-items: center; justify-content: center; gap: var(--s2);
+  padding: var(--s3); margin-bottom: var(--s2); text-align: center;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius);
+}
+.ff-rule svg { color: var(--ink); flex: none; }
+.ff-rule-text { font-size: var(--text-md); }
+.ff-stage {
+  position: relative; height: 340px; overflow: hidden; outline: none;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius);
+}
+.ff-item {
+  position: absolute; left: 0; width: 64px; height: 64px; padding: 6px; display: grid; place-items: center;
+  background: var(--paper); border: 2px solid transparent; border-radius: 50%; cursor: pointer; touch-action: manipulation;
+  will-change: transform;
+}
+.ff-item:focus-visible { border-color: var(--focus); }
+/* Hit: double ring + tick. Wrong: dashed ring + cross. Not colour alone. */
+.ff-item.is-hit { border: 4px double var(--ink); }
+.ff-item.is-hit::after, .ff-item.is-wrong::after {
+  position: absolute; top: -4px; right: -2px; font-weight: 700; color: var(--ink); background: var(--paper); border-radius: 50%; padding: 0 3px;
+}
+.ff-item.is-hit::after { content: '✓'; }
+.ff-item.is-wrong { border: 3px dashed var(--ink-soft); opacity: 0.6; }
+.ff-item.is-wrong::after { content: '✗'; }
+/* Still grid (reduce motion or keyboard). */
+.ff-stage.is-grid { display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; padding: var(--s3); height: auto; min-height: 300px; }
+.ff-stage.is-grid .ff-item { position: relative; transform: none !important; top: auto !important; }
+/* Calm mode: a cloud drifts over. It never blocks taps. */
+.ff-cloud {
+  position: absolute; left: -130px; width: 120px; pointer-events: none; opacity: 0.35; color: var(--ink-soft);
+  animation: ff-drift 6s linear forwards;
+}
+.ff-cloud svg { fill: currentColor; }
+.is-still .ff-cloud { animation: none; left: 30%; opacity: 0.2; }
+@keyframes ff-drift { to { transform: translateX(calc(100vw + 130px)); } }
+.ff-intro { margin-top: var(--s3); text-align: center; }
+.is-paused .ff-cloud { animation-play-state: paused; }

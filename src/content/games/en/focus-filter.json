@@ -1,18 +1,18 @@
 {
   "name": "Focus Filter",
-  "pitch": "Tap only the items that match the target and let the rest drift past.",
+  "pitch": "Tap only the shapes that match the target and let the rest drift past.",
   "metaTitle": "Focus Filter: a 1-minute attention game",
   "metaDescription": "Tap only the items that match the target while others drift by. One-minute rounds, free, no sign-up, in Hindi or English.",
-  "answerFirst": "Focus Filter is a free attention game with rounds of about one minute. A target such as blue circles appears at the top. Items drift slowly across the screen: tap the ones that match and ignore the rest. Calm mode adds harmless distractions that never cost points.",
+  "answerFirst": "Focus Filter is a free attention game with rounds of about one minute. A target such as striped circles appears at the top. Items drift slowly across the screen: tap the ones that match and ignore the rest. Calm mode adds harmless distractions that never cost points.",
   "howTo": [
     "Read the target shown at the top.",
     "Tap each matching item as it drifts past.",
     "Let everything else go by."
   ],
-  "controlsText": "Tap only.",
+  "controlsText": "Tap. With a keyboard, shapes switch to a still grid you can Tab through.",
   "accessibilityText": "Partly playable with a screen reader. Reduce motion shows a still grid instead of drifting items.",
   "tips": [
-    "Look for shape first, then colour.",
+    "Check the shape first, then the pattern.",
     "Keep your thumb near the middle of the screen.",
     "A wrong tap only takes one point; it never ends the round."
   ],
@@ -20,7 +20,7 @@
   "questions": [
     {
       "q": "How long is a round?",
-      "a": "About one to one and a half minutes."
+      "a": "One minute."
     },
     {
       "q": "Does anything flash on screen?",
@@ -31,6 +31,51 @@
       "a": "No. The game is fully playable without sound."
     }
   ],
+  "ui": {
+    "itemLabel": "{fill} {shape}",
+    "fill_solid": "Solid",
+    "fill_striped": "Striped",
+    "fill_dotted": "Dotted",
+    "fill_outline": "Outlined",
+    "shape_circle": "circle",
+    "shape_square": "square",
+    "shape_triangle": "triangle",
+    "shape_diamond": "diamond",
+    "shapeIn_circle": "circle",
+    "shapeIn_square": "square",
+    "shapeIn_triangle": "triangle",
+    "shapeIn_diamond": "diamond",
+    "ruleShape": "Tap every {shape}",
+    "ruleFill": "Tap every {fill} shape",
+    "ruleBoth": "Tap every {fill} {shape}",
+    "stageLabel": "Moving shapes",
+    "introMoving": "Shapes drift slowly across. Tap only the ones that match. A wrong tap costs one point and never ends the round.",
+    "introStill": "Shapes appear in a still grid that changes every few seconds. Tap only the ones that match.",
+    "start": "Start",
+    "timeLeft": "{time} left",
+    "score": {
+      "one": "Score: {count}",
+      "other": "Score: {count}"
+    },
+    "hit": "Match!",
+    "notMatch": "{item} doesn't match.",
+    "stillOn": "Keyboard play: shapes now sit in a still grid.",
+    "levelUp2": "Next round: level 2 matches by pattern instead of shape.",
+    "levelUp3": "Next round: level 3 matches shape and pattern together.",
+    "levelUp4": "Next round: level 4 adds look-alikes and a few passing clouds that never cost points.",
+    "levelUp5": "Next round: level 5 is a little faster, with more look-alikes.",
+    "levelDown": "Next round: level {level}, a little gentler.",
+    "tipSlow": "Check the shape first, then the pattern, before you tap.",
+    "tipShape": "Keep your eyes on the middle of the screen and let shapes come to you.",
+    "wellClean": {
+      "one": "{count} match and no wrong taps.",
+      "other": "{count} matches and no wrong taps."
+    },
+    "wellSome": {
+      "one": "You found {count} match.",
+      "other": "You found {count} matches."
+    }
+  },
   "review": {
     "status": "draft"
   }

@@ -1,0 +1,18 @@
+.es-intro { text-align: center; }
+.es-banner { text-align: center; font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 600; margin: 0 0 var(--s3); min-height: 1.4em; }
+.es-pads { display: grid; gap: var(--s3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.es-pads.pads-5, .es-pads.pads-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.es-pad {
+  position: relative; aspect-ratio: 1; min-height: 88px; padding: var(--s3);
+  display: grid; place-items: center; cursor: pointer; touch-action: manipulation;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--rule); border-radius: var(--radius);
+}
+.es-pad svg { width: 70%; height: 70%; fill: none; stroke: currentColor; stroke-width: 2.5; }
+.es-num { position: absolute; top: 6px; left: 10px; font-weight: 700; font-size: var(--text-md); }
+.es[data-mode='watch'] .es-pad, .es[data-mode='between'] .es-pad { cursor: default; }
+/* Lit: filled shape, thick border and lift; colour is never the only cue. */
+.es-pad.is-lit { border: 5px solid var(--ink); background: var(--skill-tint, var(--action-tint)); }
+.es-pad.is-lit svg { fill: var(--marigold); stroke-width: 3; }
+.g:not(.is-still) .es-pad.is-lit { transform: scale(1.04); }
+/* Correct pad after a miss: dashed ring. */
+.es-pad.is-answer { outline: 4px dashed var(--ink); outline-offset: 3px; }

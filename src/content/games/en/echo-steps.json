@@ -1,0 +1,82 @@
+{
+  "name": "Echo Steps",
+  "pitch": "Watch a pattern of glowing pads, then repeat it. It grows one step at a time.",
+  "metaTitle": "Echo Steps: a 2-minute sequence memory game",
+  "metaDescription": "Watch pads light up one at a time, then repeat the order. Each success adds a step. Free, no sign-up, in Hindi or English.",
+  "answerFirst": "Echo Steps is a free memory game that takes one to two minutes. Pads light up one at a time; tap them back in the same order. Each success adds one more step, up to twelve. Every pad has its own shape and number, so you can play with sound off.",
+  "howTo": [
+    "Watch the pads light up in order.",
+    "Tap the pads in the same order.",
+    "Each success adds one more step."
+  ],
+  "controlsText": "Tap, or press the number keys 1 to 6 on a keyboard.",
+  "accessibilityText": "Partly playable with a screen reader: each step is read out by number.",
+  "tips": [
+    "Group the steps in twos or threes, like a phone number.",
+    "Say the numbers quietly as they light up.",
+    "Use Watch again if you lose the thread."
+  ],
+  "practises": "Echo Steps practises remembering a sequence and, at the top level, matching its timing. It does not measure memory.",
+  "questions": [
+    {
+      "q": "When does a round end?",
+      "a": "After two misses, or when you repeat a 12-step sequence."
+    },
+    {
+      "q": "Do I need sound?",
+      "a": "No. Each pad has a shape and number. Sound adds a note per pad if you turn it on."
+    },
+    {
+      "q": "What is the rhythm level?",
+      "a": "At level 5 some steps are long. You tap with the same short and long gaps, with a generous window."
+    }
+  ],
+  "ui": {
+    "padsLabel": "Pads",
+    "watchAgain": "Watch again",
+    "intro": "Watch the pads light up, then tap them in the same order.",
+    "introRhythm": "Watch the pads and their timing, then tap them in the same order and rhythm. Long steps wait twice as long.",
+    "pad": "Pad {n}, {shape}",
+    "shape_circle": "circle",
+    "shape_square": "square",
+    "shape_triangle": "triangle",
+    "shape_diamond": "diamond",
+    "shape_star": "star",
+    "shape_hexagon": "hexagon",
+    "length": {
+      "one": "Sequence: {count} step",
+      "other": "Sequence: {count} steps"
+    },
+    "misses": "Misses: {count} of {max}",
+    "watch": "Watch",
+    "yourTurn": "Your turn",
+    "watchingStatus": {
+      "one": "Watch {count} step.",
+      "other": "Watch {count} steps."
+    },
+    "stepSaid": "{n}, {shape}",
+    "yourTurnStatus": "Your turn. Tap the pads in the same order.",
+    "nice": {
+      "one": "Nice: {count} step. One more coming.",
+      "other": "Nice: {count} steps. One more coming."
+    },
+    "missRhythm": "Right pad, different timing. Watch the rhythm again.",
+    "missPad": "Not quite. It was pad {n}, the {shape}. Watch again.",
+    "levelUp2": "Next round: level 2 plays a little faster.",
+    "levelUp3": "Next round: level 3 adds a fifth pad.",
+    "levelUp4": "Next round: level 4 has six pads and starts with four steps.",
+    "levelUp5": "Next round: level 5 adds rhythm: short and long steps.",
+    "levelDown": "Next round: level {level}, a little gentler.",
+    "tipRhythm": "Count along with long steps: \"one-and-two\".",
+    "tipChunk": "Group the steps in twos or threes, like a phone number.",
+    "wellMax": "You repeated all 12 steps.",
+    "wellBest": {
+      "one": "Your longest sequence: {count} step.",
+      "other": "Your longest sequence: {count} steps."
+    },
+    "wellTried": "You watched every sequence. It gets easier with each round."
+  },
+  "review": {
+    "status": "draft"
+  }
+}

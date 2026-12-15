@@ -77,7 +77,8 @@ test('language picker keeps you on the same page', async ({ page }) => {
 test('library filters by skill, length and language, with an empty state', async ({ page }) => {
   await page.goto('/en/games/');
   const cards = page.locator('[data-filter-item]:visible');
-  await expect(cards).toHaveCount(5);
+  // Every live game: 5 memory/attention games, Pattern Pop, Mirror Match, Number Bazaar.
+  await expect(cards).toHaveCount(8);
 
   await page.locator('label.opt', { hasText: 'Numbers' }).click();
   await expect(cards).toHaveCount(1);
@@ -89,11 +90,11 @@ test('library filters by skill, length and language, with an empty state', async
   expect(await visibleAds(page)).toBe(0);
 
   await page.locator('[data-filter-clear]').click();
-  await expect(cards).toHaveCount(5);
+  await expect(cards).toHaveCount(8);
   await expect(page.locator('#library-empty')).toBeHidden();
 
   await page.locator('label.opt', { hasText: 'हिंदी' }).click();
-  await expect(cards).toHaveCount(5);
+  await expect(cards).toHaveCount(8);
   expect(await axe(page)).toEqual([]);
 });
 
@@ -105,7 +106,7 @@ test('skill page with no games shows an empty state and is noindex', async ({ pa
 });
 
 test('game round: no ads while playing, pause works, results show replay, next games and a separated ad', async ({ page }) => {
-  await page.goto('/en/games/memory-market/');
+  await page.goto('/en/games/pattern-pop/');
   const shell = page.locator('[data-game-shell]');
   await expect(shell).toHaveAttribute('data-state', 'ready');
   // The content ad sits well below the Play button.
@@ -178,7 +179,7 @@ test('game load failure shows an error state with a working retry', async ({ pag
 });
 
 test('keyboard: Play, then play the round with Tab and Enter', async ({ page }) => {
-  await page.goto('/en/games/focus-filter/');
+  await page.goto('/en/games/mirror-match/');
   await page.locator('[data-play]').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-game-shell]')).toHaveAttribute('data-state', 'playing');
@@ -204,10 +205,10 @@ test('settings persist on the device and apply site-wide', async ({ page }) => {
 test('no third-party requests and no cookies', async ({ page, context }) => {
   const hosts = new Set<string>();
   page.on('request', (r) => hosts.add(new URL(r.url()).host));
-  for (const path of ['/', '/hi/', '/en/games/', '/hi/games/memory-market/', '/en/privacy/']) {
+  for (const path of ['/', '/hi/', '/en/games/', '/hi/games/memory-market/', '/en/games/chai-counter/', '/en/privacy/']) {
     await page.goto(path);
   }
-  await page.goto('/hi/games/memory-market/');
+  await page.goto('/hi/games/pattern-pop/');
   await page.locator('[data-play]').click();
   await finishPracticeRound(page);
   expect([...hosts]).toEqual(['localhost:4321']);
@@ -223,7 +224,7 @@ for (const path of ['/hi/games/pattern-pop/', '/en/about/', '/hi/privacy/', '/hi
 
 test('events: started, abandoned (restart and exit), completed, next game, session ended', async ({ page }) => {
   const events = await collectEvents(page);
-  await page.goto('/en/games/memory-market/');
+  await page.goto('/en/games/pattern-pop/');
   await page.locator('[data-play]').click();
   await page.locator('[data-pause]').click();
   await page.locator('[data-restart]').click();
@@ -240,7 +241,7 @@ test('events: started, abandoned (restart and exit), completed, next game, sessi
   expect(before[3].data.reason).toBe('exit');
   expect(before[0].data).toMatchObject({ moduleId: 'glow-tap', standIn: true, attempt: 1, pace: 'standard' });
   expect(before[5].data).toMatchObject({ score: 6, total: 6 });
-  expect(new Set(before.map((e) => e.gameId))).toEqual(new Set(['memory-market']));
+  expect(new Set(before.map((e) => e.gameId))).toEqual(new Set(['pattern-pop']));
   expect(new Set(before.map((e) => e.sessionId)).size).toBe(1);
 
   // Choosing a next game reports the choice, then ends the session.

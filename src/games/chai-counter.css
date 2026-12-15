@@ -1,0 +1,35 @@
+.cc-banner { text-align: center; font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 600; margin: 0 0 var(--s2); }
+.cc-customers { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.cc-customer {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s1) var(--s3);
+  padding: var(--s2) var(--s3); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius);
+}
+.cc-avatar {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  border: 2px solid var(--ink); font-weight: 700; background: var(--skill-tint, var(--action-tint));
+}
+.cc-name { font-weight: 600; }
+.cc-bubble { grid-column: 1 / -1; }
+.cc-customer.is-speaking { border: 3px solid var(--ink); }
+.cc-customer.is-change { border-style: dashed; }
+.cc-customer.is-served { border-style: dashed; }
+.cc-chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.cc-chip, .cc-choice {
+  display: inline-flex; align-items: center; gap: var(--s1);
+  padding: 2px var(--s2); border: 1px solid var(--ink-soft); border-radius: var(--pill); background: var(--paper); font-size: var(--text-sm);
+}
+.cc-icon { display: inline-flex; gap: 2px; }
+.cc-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.cc-zero { font-weight: 700; }
+.cc-builder { margin-top: var(--s3); }
+.cc-builder-title { margin: 0 0 var(--s2); font-size: var(--text-md); }
+.cc-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s2); }
+.cc-group-label { width: 100%; font-weight: 600; font-size: var(--text-sm); }
+.cc-choice { min-height: var(--tap); padding: 0 var(--s3); cursor: pointer; color: var(--ink); font-size: var(--text-base); }
+.cc-choice[aria-pressed='true'] { border: 3px solid var(--ink); background: var(--skill-tint, var(--action-tint)); font-weight: 700; }
+.cc-choice[aria-pressed='true']::before { content: '✓'; }
+.cc-hint { margin: var(--s2) 0 0; font-size: var(--text-sm); }
+.cc-serve { min-width: 6rem; }
+.cc-review { list-style: none; padding: 0; text-align: left; display: grid; gap: var(--s2); margin: 0 0 var(--s2); }
+.cc-review li { padding: var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-sm); }
+.cc-review li.is-off { border-style: dashed; }

@@ -1,0 +1,17 @@
+.hr-banner { text-align: center; font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 600; margin: 0 0 var(--s2); min-height: 1.4em; }
+.hr-grid { display: grid; gap: 4px; }
+.hr-row { display: grid; gap: 4px; grid-template-columns: repeat(var(--size), minmax(0, 1fr)); }
+.hr-cell {
+  aspect-ratio: 1; min-height: 48px; padding: 0; cursor: pointer; touch-action: manipulation;
+  display: grid; place-items: center; font-weight: 700; font-size: var(--text-md); font-variant-numeric: tabular-nums;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px;
+}
+.hr[data-phase='show'] .hr-cell { cursor: default; }
+/* Route cells: filled with a number; start: thick ring; done: solid border + number;
+   answer after a miss: dashed; wrong tap: cross. Never colour alone. */
+.hr-cell.is-route { background: var(--skill-tint, var(--action-tint)); border: 3px solid var(--ink); }
+.hr-cell.is-start { background: var(--marigold); border: 4px double var(--ink); }
+.hr-cell.is-done { background: var(--skill-tint, var(--action-tint)); border: 3px solid var(--ink); }
+.hr-cell.is-answer { border: 3px dashed var(--ink); }
+.hr-cell.is-wrong { border: 3px dotted var(--ink-soft); }
+.hr-cell.is-wrong::after { content: '✗'; }

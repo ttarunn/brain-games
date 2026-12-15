@@ -1,0 +1,6 @@
+.mm .mm-list { grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); margin-bottom: var(--s3); }
+.mm .mm-list .g-tile { border-style: solid; border-width: 2px; cursor: default; }
+.mm-name { overflow-wrap: anywhere; text-align: center; }
+.mm-timer { text-align: center; font-variant-numeric: tabular-nums; }
+.mm-review { gap: var(--s2); }
+.mm-review .g-tile { width: 6rem; cursor: default; }

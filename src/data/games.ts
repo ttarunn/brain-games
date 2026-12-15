@@ -44,9 +44,9 @@ export interface Game {
 export const games: Game[] = [
   // A. Memory
   { slug: 'memory-market', catalogNo: 1, group: 'memory', release: 'mvp', status: 'live', minutes: [1, 2], inputs: ['tap', 'keyboard'], screenReader: 'partial', themes: ['greed'], dailyEligible: false, related: ['focus-filter', 'pattern-pop'], launchedOn: '2026-12-15', updatedOn: '2026-12-15' },
-  { slug: 'echo-steps', catalogNo: 2, group: 'memory', release: 'r2', status: 'planned', minutes: [1, 2], inputs: ['tap', 'keyboard'], screenReader: 'partial', themes: ['pride'], dailyEligible: false, related: [] },
-  { slug: 'hidden-route', catalogNo: 3, group: 'memory', release: 'r3', status: 'planned', minutes: [1, 2], inputs: ['tap', 'swipe', 'keyboard'], screenReader: 'partial', themes: ['curiosity'], dailyEligible: false, related: [] },
-  { slug: 'chai-counter', catalogNo: 4, group: 'memory', release: 'r3', status: 'planned', minutes: [2, 3], inputs: ['tap', 'keyboard'], screenReader: 'full', themes: ['gluttony'], dailyEligible: false, related: [] },
+  { slug: 'echo-steps', catalogNo: 2, group: 'memory', release: 'r2', status: 'live', minutes: [1, 2], inputs: ['tap', 'keyboard'], screenReader: 'partial', themes: ['pride'], dailyEligible: false, related: ['hidden-route', 'focus-filter'], launchedOn: '2026-12-15', updatedOn: '2026-12-15' },
+  { slug: 'hidden-route', catalogNo: 3, group: 'memory', release: 'r3', status: 'live', minutes: [1, 2], inputs: ['tap', 'keyboard'], screenReader: 'partial', themes: ['curiosity'], dailyEligible: false, related: ['echo-steps', 'mirror-match'], launchedOn: '2026-12-15', updatedOn: '2026-12-15' },
+  { slug: 'chai-counter', catalogNo: 4, group: 'memory', release: 'r3', status: 'live', minutes: [2, 3], inputs: ['tap', 'keyboard'], screenReader: 'full', themes: ['gluttony'], dailyEligible: false, related: ['memory-market', 'number-bazaar'], launchedOn: '2026-12-15', updatedOn: '2026-12-15' },
   // B. Attention
   { slug: 'focus-filter', catalogNo: 5, group: 'attention', release: 'mvp', status: 'live', minutes: [1, 1], inputs: ['tap', 'keyboard'], screenReader: 'partial', themes: ['wrath'], dailyEligible: false, related: ['memory-market', 'mirror-match'], launchedOn: '2026-12-15', updatedOn: '2026-12-15' },
   { slug: 'odd-one-out', catalogNo: 6, group: 'attention', release: 'r2', status: 'planned', minutes: [1, 2], inputs: ['tap', 'keyboard'], screenReader: 'partial', themes: ['envy'], dailyEligible: false, related: [] },

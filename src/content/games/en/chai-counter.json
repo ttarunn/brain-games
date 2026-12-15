@@ -1,0 +1,87 @@
+{
+  "name": "Chai Counter",
+  "pitch": "Customers keep changing their chai orders; serve each cup the way they asked last.",
+  "metaTitle": "Chai Counter: a 3-minute memory game",
+  "metaDescription": "Remember chai orders as customers change them, then make each cup right. Ten cups a round, free, no sign-up, in Hindi or English.",
+  "answerFirst": "Chai Counter is a free memory game that takes two to three minutes. A few customers order chai: sugar, milk and cup size. Some change their mind before you serve. When the orders hide, make each cup the way the customer asked last. Ten cups make a round.",
+  "howTo": [
+    "Listen to each order, and any changes.",
+    "Set sugar, milk and size for one cup.",
+    "Tap Serve next to that customer."
+  ],
+  "controlsText": "Tap, or use Tab and Enter on a keyboard.",
+  "accessibilityText": "Fully playable with a screen reader: every order and change is read out.",
+  "tips": [
+    "Only the last order counts: let the old one go.",
+    "Say each order to yourself in short form: \"big, milk, two\".",
+    "On Relaxed pace you can peek at the orders once."
+  ],
+  "practises": "Chai Counter practises keeping track of information that changes. It does not measure memory.",
+  "questions": [
+    {
+      "q": "How long is a round?",
+      "a": "About two to three minutes, for ten cups."
+    },
+    {
+      "q": "What if I make a cup wrong?",
+      "a": "You see what the customer wanted, and the round carries on."
+    },
+    {
+      "q": "Is there a timer?",
+      "a": "Only for hearing the orders. Making and serving the cups is never timed."
+    }
+  ],
+  "ui": {
+    "customer_parrot": "Parrot",
+    "customer_bear": "Bear",
+    "customer_cat": "Cat",
+    "customer_elephant": "Elephant",
+    "sugar0": "No sugar",
+    "sugar1": "1 sugar",
+    "sugar2": "2 sugars",
+    "withMilk": "With milk",
+    "noMilk": "No milk",
+    "small": "Small",
+    "large": "Large",
+    "order": "{size}, {milk}, {sugar}",
+    "orderNoSize": "{milk}, {sugar}",
+    "sugarLabel": "Sugar",
+    "milkLabel": "Milk",
+    "sizeLabel": "Cup size",
+    "makeCup": "Make the cup",
+    "serveHint": "Set the cup, then tap Serve next to the customer.",
+    "peek": "Peek at orders",
+    "cups": "Served: {served} of {total}",
+    "right": {
+      "one": "{count} right",
+      "other": "{count} right"
+    },
+    "serve": "Serve {name}",
+    "servedMark": "served",
+    "listen": "Listen to the orders",
+    "says": "{name}: {order}.",
+    "changes": "{name} changes the order: {value}.",
+    "serveTime": "Make and serve",
+    "servePrompt": "Orders are hidden. Make each cup the way it was asked last.",
+    "servedRight": "{name} got exactly the right chai.",
+    "servedWrong": "Not quite. {name} wanted {order}.",
+    "batchResult": "{count} of {total} cups right",
+    "wanted": "wanted {order}",
+    "next": "Next customers",
+    "finish": "See results",
+    "levelUp2": "Next round: level 2 adds cup size, and some customers change their order.",
+    "levelUp3": "Next round: level 3 brings three customers at a time.",
+    "levelUp4": "Next round: level 4 has more changes and up to four customers.",
+    "levelUp5": "Next round: level 5 has two changes in every group, with less time to look.",
+    "levelDown": "Next round: level {level}, a little gentler.",
+    "tipLatest": "When someone changes their order, forget the old one: only the last order counts.",
+    "wellAll": "Every cup was exactly right.",
+    "wellSome": {
+      "one": "You made {count} of {total} cups exactly right.",
+      "other": "You made {count} of {total} cups exactly right."
+    }
+  },
+  "review": {
+    "status": "draft"
+  }
+}

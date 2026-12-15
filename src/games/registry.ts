@@ -20,11 +20,19 @@ export interface Registration {
 
 const glowTap = () => import('./glow-tap').then((m) => m.default);
 const numberBazaar = () => import('./number-bazaar').then((m) => m.default);
+const memoryMarket = () => import('./memory-market').then((m) => m.default);
+const echoSteps = () => import('./echo-steps').then((m) => m.default);
+const hiddenRoute = () => import('./hidden-route').then((m) => m.default);
+const chaiCounter = () => import('./chai-counter').then((m) => m.default);
+const focusFilter = () => import('./focus-filter').then((m) => m.default);
 
 export const registry: Record<string, Registration> = {
   'glow-tap': { module: 'glow-tap', standIn: false, load: glowTap },
-  'memory-market': { module: 'glow-tap', standIn: true, load: glowTap },
-  'focus-filter': { module: 'glow-tap', standIn: true, load: glowTap },
+  'memory-market': { module: 'memory-market', standIn: false, load: memoryMarket },
+  'echo-steps': { module: 'echo-steps', standIn: false, load: echoSteps },
+  'hidden-route': { module: 'hidden-route', standIn: false, load: hiddenRoute },
+  'chai-counter': { module: 'chai-counter', standIn: false, load: chaiCounter },
+  'focus-filter': { module: 'focus-filter', standIn: false, load: focusFilter },
   'pattern-pop': { module: 'glow-tap', standIn: true, load: glowTap },
   'mirror-match': { module: 'glow-tap', standIn: true, load: glowTap },
   'number-bazaar': { module: 'number-bazaar', standIn: false, load: numberBazaar },
