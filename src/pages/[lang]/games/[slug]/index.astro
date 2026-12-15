@@ -84,7 +84,7 @@ const crumbs = [
     <Instructions locale={locale} text={text} />
     <FactBlock locale={locale} game={game} skillName={skillName} languages={languages} />
 
-    <AdSlot locale={locale} slot="game-content" />
+    {indexable && <AdSlot locale={locale} slot="game-content" />}
 
     <section class="section readable" aria-labelledby="tips-title">
       <h2 id="tips-title">{t('game.tips')}</h2>

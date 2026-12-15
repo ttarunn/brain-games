@@ -14,11 +14,12 @@ const { locale, exclude } = Astro.props;
 const t = useTranslations(locale);
 const texts = skillTexts(locale);
 const live = liveGamesIn(locale);
-const items = skillIds.filter((id) => id !== exclude).map((id) => ({
-  id,
-  name: texts[id].name,
-  count: live.filter((g) => g.group === id).length,
-}));
+// Skills with no playable games yet are left out: their pages say "coming
+// soon", which is no reason to send anyone there.
+const items = skillIds
+  .filter((id) => id !== exclude)
+  .map((id) => ({ id, name: texts[id].name, count: live.filter((g) => g.group === id).length }))
+  .filter((s) => s.count > 0);
 ---
 <ul class="skill-chips">
   {items.map((s) => (

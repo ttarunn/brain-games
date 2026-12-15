@@ -2,10 +2,8 @@
 title: Contact us
 description: How to report a problem, suggest a game or ask a question about Brain Games.
 updated: 2026-12-15
-reviewNeeded: Replace the placeholder email address before launch.
+reviewNeeded: Add the real contact email in src/config/site.json before launch.
 ---
-
-Email us at **hello@example.com**. We read every message and usually reply within a few working days.
 
 ## Helpful details to include
 

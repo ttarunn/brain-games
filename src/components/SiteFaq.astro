@@ -5,6 +5,7 @@
 // and answer engines read the visible headings and paragraphs).
 import { localePath, type Locale } from '../i18n/locales';
 import { useTranslations } from '../i18n/t';
+import { adConfig } from '../config/ads';
 
 interface Props {
   locale: Locale;
@@ -21,7 +22,10 @@ const Q = headingLevel === 'h2' ? 'h3' : 'h4';
   {keys.map((k) => (
     <div class="qa">
       <Q>{t(`faq.${k}.q`)}</Q>
-      <p>{t(`faq.${k}.a`)}</p>
+      <p>
+        {k === 'free' && adConfig.network ? t('faq.free.aLive') : t(`faq.${k}.a`)}
+        {k === 'ads' && adConfig.breaks.enabled && ` ${t('faqAds.break')}`}
+      </p>
       {k === 'ads' && <p><a href={localePath(locale, 'ads-and-cookies')}>{t('faq.adsLink')}</a></p>}
     </div>
   ))}

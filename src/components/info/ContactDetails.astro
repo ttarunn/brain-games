@@ -1,0 +1,18 @@
+---
+// The contact email from src/config/site.json, or a marked placeholder.
+import Linked from './Linked.astro';
+import site from '../../config/site.json';
+import type { Locale } from '../../i18n/locales';
+import { useTranslations } from '../../i18n/t';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const email = site.contactEmail as string | null;
+---
+<p class="contact-email">
+  <Linked text={t('contactInfo.email')} parts={{
+    email: email ? { text: email, href: `mailto:${email}` } : { text: t('publisher.todoEmail'), todo: true },
+  }} />
+  {' '}{t('contactInfo.reply')}
+</p>

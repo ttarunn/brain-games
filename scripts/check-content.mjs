@@ -143,6 +143,20 @@ for (const l of locales) {
   if (extra.length) warn(`pages/${l}: unlisted files ${extra.join(', ')}`);
 }
 
+// 5. Launch details (AdSense readiness). Placeholders are fine while
+// building; a release build fails until they are real.
+const site = json('src/config/site.json');
+for (const [key, value] of Object.entries({ 'publisher.name': site.publisher.name, 'publisher.city': site.publisher.city, 'publisher.state': site.publisher.state, contactEmail: site.contactEmail, hostingProvider: site.hostingProvider })) {
+  if (!value) warn(`config/site.json: ${key} is still a placeholder`);
+}
+if (site.contactEmail && /@example\.(com|org|net)$/i.test(site.contactEmail)) err('config/site.json: contactEmail is an example address');
+const astroConfig = readFileSync(join(root, 'astro.config.mjs'), 'utf8');
+if (/site:\s*'https:\/\/example\.com'/.test(astroConfig)) warn('astro.config.mjs: site is still https://example.com (canonical URLs, sitemap and share images use it)');
+const ads = readFileSync(join(root, 'src/config/ads.ts'), 'utf8');
+const network = ads.match(/^\s*network:\s*(null|'[\w-]+')/m)?.[1];
+if (/^\s*enabled:\s*true/m.test(ads)) warn('config/ads.ts: breaks.enabled is true; full-screen ads between games need H5 Games Ads approval (Ad Placement API), never a display unit');
+if (network && network !== 'null' && /^\s*eeaConsent:\s*false/m.test(ads)) warn('config/ads.ts: an ad network is on but eeaConsent is false; Google requires a certified CMP (IAB TCF) for EEA, UK and Swiss traffic');
+
 for (const w of warnings) console.warn(`warn  ${w}`);
 for (const e of errors) console.error(`error ${e}`);
 console.log(`Content check: ${live.length} playable games, ${errors.length} errors, ${warnings.length} warnings${release ? ' (release mode)' : ''}.`);

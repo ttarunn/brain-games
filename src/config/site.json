@@ -1,0 +1,12 @@
+{
+  "//": "Publisher details shown on About and Contact. Leave a value null until it is real: the pages then show a clearly marked placeholder, and `npm run check:content:release` fails until every value is filled in. Never put made-up details here.",
+  "publisher": {
+    "name": null,
+    "type": null,
+    "city": null,
+    "state": null,
+    "country": "India"
+  },
+  "contactEmail": null,
+  "hostingProvider": null
+}

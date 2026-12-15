@@ -64,14 +64,19 @@ export function isBuilt(slug: string): boolean {
   return !!reg && !reg.standIn;
 }
 
-/** Live, built games with text in this locale: the only game pages that are indexed. */
-export function indexableGamesIn(locale: Locale): Game[] {
-  return liveGamesIn(locale).filter((g) => isBuilt(g.slug));
+/**
+ * Games listed anywhere on the site (home, library, skill pages, skill
+ * counts, related and next-game choices): live, built and with text in this
+ * locale. Stand-ins keep a page reachable by direct link, without ads,
+ * listings or indexing, so nothing advertises a game that isn't there yet.
+ */
+export function liveGamesIn(locale: Locale): Game[] {
+  return games.filter((g) => g.status === 'live' && isBuilt(g.slug) && gameText(locale, g.slug));
 }
 
-/** Live games that have text in this locale. */
-export function liveGamesIn(locale: Locale): Game[] {
-  return games.filter((g) => g.status === 'live' && gameText(locale, g.slug));
+/** The game pages that are indexed: the same set as the listings. */
+export function indexableGamesIn(locale: Locale): Game[] {
+  return liveGamesIn(locale);
 }
 
 // Info pages: Markdown per language, e.g. ./pages/hi/about.md

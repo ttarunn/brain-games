@@ -1,0 +1,24 @@
+---
+// "Who runs the site", from src/config/site.json. Missing details show as
+// marked placeholders; nothing is ever made up.
+import Linked from './Linked.astro';
+import site from '../../config/site.json';
+import { localePath, type Locale } from '../../i18n/locales';
+import { useTranslations } from '../../i18n/t';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const p = site.publisher;
+const place = [p.city, p.state].every(Boolean) ? `${p.city}, ${p.state}, ${p.country}` : null;
+---
+<section aria-labelledby="publisher-title">
+  <h2 id="publisher-title">{t('publisher.title')}</h2>
+  <p>
+    <Linked text={t('publisher.runBy')} parts={{
+      name: p.name ? { text: p.name } : { text: t('publisher.todoName'), todo: true },
+      place: place ? { text: place } : { text: t('publisher.todoPlace'), todo: true },
+    }} />
+  </p>
+  <p><Linked text={t('publisher.contactLine')} parts={{ contact: { text: t('publisher.contactLink'), href: localePath(locale, 'contact') } }} /></p>
+</section>

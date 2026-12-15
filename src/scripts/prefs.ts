@@ -66,6 +66,9 @@ export function clearAll(): boolean {
       if (key.startsWith(GAME_STATE_PREFIX)) localStorage.removeItem(key);
     }
     sessionStorage.removeItem(VISIT_KEY);
+    sessionStorage.removeItem('bg.adBreak');
+    // Saved copies of pages and game files (offline support, public/sw.js).
+    if ('caches' in window) void caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).catch(() => {});
     applyPrefs(defaultPrefs);
     return true;
   } catch {

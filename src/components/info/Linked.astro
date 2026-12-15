@@ -1,0 +1,16 @@
+---
+// Renders a translated sentence whose {placeholders} become links or marked
+// placeholders, without building HTML strings.
+interface Part { href?: string; text: string; todo?: boolean; external?: boolean }
+interface Props { text: string; parts: Record<string, Part> }
+const { text, parts } = Astro.props;
+const pieces = text.split(/(\{\w+\})/).filter(Boolean);
+---
+{pieces.map((piece) => {
+  const key = piece.match(/^\{(\w+)\}$/)?.[1];
+  const part = key ? parts[key] : undefined;
+  if (!part) return piece;
+  if (part.todo) return <mark class="todo" data-todo>{part.text}</mark>;
+  if (part.href) return <a href={part.href} rel={part.external ? 'noopener' : undefined}>{part.text}</a>;
+  return part.text;
+})}

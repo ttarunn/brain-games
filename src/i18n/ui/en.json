@@ -215,11 +215,12 @@
     },
     "free": {
       "q": "Is it free?",
-      "a": "Yes, every game is free. Labelled ads on some pages pay for the site."
+      "a": "Yes, every game is free. The site is to be paid for by labelled ads on some pages; no ads are shown yet.",
+      "aLive": "Yes, every game is free. Labelled ads on some pages pay for the site."
     },
     "ads": {
       "q": "Will an ad interrupt my game?",
-      "a": "No. Ads never appear during a round. They sit between groups of games and on some information pages, always labelled \"Advertisement\". After you finish at least two rounds, an ad may appear between games, with a Continue button and a close button that work straight away."
+      "a": "No. Ads never appear during a round. They sit between groups of games and on some information pages, always labelled \"Advertisement\"."
     },
     "languages": {
       "q": "Which languages can I play in?",
@@ -241,5 +242,39 @@
     "none": "Nothing is saved yet. Open a game while you have a connection and it will be here next time.",
     "retry": "Try again",
     "home": "Go to the home page"
+  },
+  "publisher": {
+    "title": "Who runs the site",
+    "runBy": "Brain Games is run by {name}, based in {place}.",
+    "contactLine": "To reach us, see the {contact}.",
+    "contactLink": "contact page",
+    "todoName": "[To add before launch: owner or company name]",
+    "todoPlace": "[To add before launch: city and state]",
+    "todoEmail": "[To add before launch: contact email address]",
+    "todoHosting": "[To add before launch: hosting provider]"
+  },
+  "contactInfo": {
+    "email": "Email us at {email}.",
+    "reply": "We read every message and reply as soon as we can."
+  },
+  "disclosure": {
+    "title": "Advertising and cookies right now",
+    "none": "No ad network is connected yet, so no advertising code runs on this site and no advertising cookies are set. The grey boxes labelled \"Advertisement\" are empty placeholders that show where ads will go.",
+    "beforeAds": "Before any ads are switched on, this page will be updated to name the ad network and explain its cookies and your choices.",
+    "googleTitle": "Ads from Google",
+    "google1": "This site uses Google AdSense to show ads. Third-party vendors, including Google, use cookies to serve ads based on your previous visits to this website or other websites.",
+    "google2": "Google's use of advertising cookies lets Google and its partners serve ads to you based on your visits to this site and other sites on the internet.",
+    "google3": "You can turn off personalised ads in {adsSettings}. You can also opt out of some other vendors' use of cookies for personalised advertising at {aboutAds}.",
+    "adsSettings": "Google's ad settings",
+    "aboutAds": "aboutads.info",
+    "google4": "Read {howGoogle}.",
+    "howGoogle": "how Google uses information from sites that use its services",
+    "eea": "Visitors in the European Economic Area, the UK and Switzerland are asked for their choice in a consent message before advertising cookies or personalised ads are used.",
+    "hosting": "Pages are served by {hosting}.",
+    "breakTitle": "Between games",
+    "break": "After you finish a round and choose Play again or a next game, a short ad break may appear. \"Continue playing\" and the close button work straight away, and there is never a break before your first two rounds of a visit."
+  },
+  "faqAds": {
+    "break": "After you finish at least two rounds, an ad may appear between games, with a Continue button and a close button that work straight away."
   }
 }

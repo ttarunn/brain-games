@@ -117,7 +117,19 @@ async function finishGlowTap(page: Page) {
   expect(await page.locator('[data-game-shell] .ad-slot:visible').count()).toBe(0);
 }
 
-test('break between games: optional, labelled, Continue and close work at once, never twice in a row', async ({ page }) => {
+test('break between games is off by default: no break after two rounds', async ({ page }) => {
+  await page.goto('/en/games/glow-tap/');
+  await page.locator('[data-play]').click();
+  await finishGlowTap(page);
+  await page.locator('[data-play-again]').click();
+  await finishGlowTap(page);
+  await page.locator('[data-play-again]').click();
+  await expect(page.locator('[data-ad-break]')).toBeHidden();
+  await expect(page.locator('[data-game-shell]')).toHaveAttribute('data-state', 'playing');
+});
+
+test('break between games (previewed): optional, labelled, Continue and close work at once, never twice in a row', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('bg.preview.adBreak', '1'));
   await page.goto('/en/games/glow-tap/');
   await page.locator('[data-play]').click();
   await finishGlowTap(page);

@@ -8,6 +8,10 @@ import { useTranslations } from '../../../i18n/t';
 import { infoPage, infoPageSlugs, type InfoPageSlug } from '../../../content';
 import { breadcrumbLd } from '../../../lib/seo';
 import { formatDate } from '../../../lib/format';
+import PublisherDetails from '../../../components/info/PublisherDetails.astro';
+import ContactDetails from '../../../components/info/ContactDetails.astro';
+import AdDisclosure from '../../../components/info/AdDisclosure.astro';
+import Linked from '../../../components/info/Linked.astro';
 
 export function getStaticPaths() {
   return locales.flatMap((lang) => infoPageSlugs.map((page) => ({ params: { lang, page } })));
@@ -37,7 +41,11 @@ const showClearData = slug === 'ads-and-cookies' || slug === 'privacy';
     <article class="prose">
       <h1>{frontmatter.title}</h1>
       <p class="updated">{t('site.updated', { date: formatDate(locale, String(frontmatter.updated)) })}</p>
+      {slug === 'contact' && <ContactDetails locale={locale} />}
       <Content />
+      {slug === 'about' && <PublisherDetails locale={locale} />}
+      {(slug === 'privacy' || slug === 'ads-and-cookies') && <AdDisclosure locale={locale} showBreak={slug === 'ads-and-cookies'} showHosting={slug === 'privacy'} />}
+      {slug === 'privacy' && <p><Linked text={t('publisher.contactLine')} parts={{ contact: { text: t('publisher.contactLink'), href: localePath(locale, 'contact') } }} /></p>}
       {showClearData && (
         <div class="clear-data" data-clear-data>
           <button type="button" class="btn" data-clear-button>{t('data.clear')}</button>
@@ -62,6 +70,9 @@ const showClearData = slug === 'ads-and-cookies' || slug === 'privacy';
 </script>
 
 <style>
+  /* Details still to be supplied by the site owner: impossible to miss. */
+  .prose :global(mark.todo) { background: #fff1c7; color: var(--ink); outline: 2px dashed var(--ink-soft); outline-offset: 1px; padding: 0 0.2em; }
+
   .updated { color: var(--ink-soft); font-size: var(--text-sm); }
   .clear-data { margin-top: var(--s6); }
   .status { margin-top: var(--s2); min-height: 1.5em; }

@@ -21,6 +21,16 @@ function read(): BreakState {
   }
 }
 
+/** The live config, or the break switched on for a placement preview (see src/config/ads.ts). */
+function previewConfig(): Readonly<AdBreakConfig> {
+  try {
+    if (sessionStorage.getItem('bg.preview.adBreak') === '1') return { ...adConfig.breaks, enabled: true };
+  } catch {
+    /* no storage: no preview */
+  }
+  return adConfig.breaks;
+}
+
 /** Pure rule, exported for tests. */
 export function breakDue(roundsThisVisit: number, lastAt: number, config: Readonly<AdBreakConfig> = adConfig.breaks): boolean {
   if (!config.enabled) return false;
@@ -33,7 +43,7 @@ export function breakDue(roundsThisVisit: number, lastAt: number, config: Readon
  * The dialog must contain [data-break-continue] and [data-break-close].
  */
 export function withAdBreak(dialog: HTMLDialogElement | null, roundsThisVisit: number, then: () => void): void {
-  if (!dialog || !breakDue(roundsThisVisit, read().lastAt)) {
+  if (!dialog || !breakDue(roundsThisVisit, read().lastAt, previewConfig())) {
     then();
     return;
   }

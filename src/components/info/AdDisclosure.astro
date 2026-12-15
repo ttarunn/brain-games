@@ -1,0 +1,52 @@
+---
+// What advertising and cookies are in use right now, driven by
+// src/config/ads.ts so the text can't drift from the code. With
+// network: 'google-adsense' it carries the disclosures AdSense requires
+// (third-party vendors and Google cookies, opting out, how Google uses data).
+import Linked from './Linked.astro';
+import { adConfig } from '../../config/ads';
+import site from '../../config/site.json';
+import type { Locale } from '../../i18n/locales';
+import { useTranslations } from '../../i18n/t';
+
+interface Props { locale: Locale; showBreak?: boolean; showHosting?: boolean }
+const { locale, showBreak = false, showHosting = false } = Astro.props;
+const t = useTranslations(locale);
+const hl = locale === 'hi' ? 'hi' : 'en';
+const hosting = site.hostingProvider as string | null;
+---
+<section aria-labelledby="disclosure-title" data-ad-disclosure={adConfig.network ?? 'none'}>
+  <h2 id="disclosure-title">{t('disclosure.title')}</h2>
+  {adConfig.network === null && (
+    <>
+      <p>{t('disclosure.none')}</p>
+      <p>{t('disclosure.beforeAds')}</p>
+    </>
+  )}
+  {adConfig.network === 'google-adsense' && (
+    <>
+      <h3>{t('disclosure.googleTitle')}</h3>
+      <p>{t('disclosure.google1')}</p>
+      <p>{t('disclosure.google2')}</p>
+      <p><Linked text={t('disclosure.google3')} parts={{
+        adsSettings: { text: t('disclosure.adsSettings'), href: `https://adssettings.google.com/?hl=${hl}`, external: true },
+        aboutAds: { text: t('disclosure.aboutAds'), href: 'https://www.aboutads.info/choices/', external: true },
+      }} /></p>
+      <p><Linked text={t('disclosure.google4')} parts={{
+        howGoogle: { text: t('disclosure.howGoogle'), href: `https://policies.google.com/technologies/partner-sites?hl=${hl}`, external: true },
+      }} /></p>
+      {adConfig.eeaConsent && <p>{t('disclosure.eea')}</p>}
+    </>
+  )}
+  {showBreak && adConfig.breaks.enabled && (
+    <>
+      <h3>{t('disclosure.breakTitle')}</h3>
+      <p>{t('disclosure.break')}</p>
+    </>
+  )}
+  {showHosting && (
+    <p><Linked text={t('disclosure.hosting')} parts={{
+      hosting: hosting ? { text: hosting } : { text: t('publisher.todoHosting'), todo: true },
+    }} /></p>
+  )}
+</section>

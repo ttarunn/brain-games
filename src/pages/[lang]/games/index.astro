@@ -20,9 +20,10 @@ const site = Astro.site!;
 const skills = skillTexts(locale);
 const alternates = Object.fromEntries(locales.map((l) => [l, localePath(l, 'games')]));
 
-// Every live game with text in at least one language. Games missing this
-// language are still listed (marked "Only in …") so the language filter works.
-const live = games.filter((g) => g.status === 'live' && gameLanguages(g.slug, locales).length > 0);
+// Every live, built game with text in at least one language. Games missing
+// this language are still listed (marked "Only in …") so the language filter
+// works. Stand-ins for unbuilt games are not listed.
+const live = games.filter((g) => g.status === 'live' && isBuilt(g.slug) && gameLanguages(g.slug, locales).length > 0);
 const groups = skillIds
   .map((id) => ({ id, name: skills[id].name, games: live.filter((g) => g.group === id) }))
   .filter((group) => group.games.length > 0);

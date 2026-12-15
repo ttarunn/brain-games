@@ -61,7 +61,8 @@ const crumbs = [
         <ul class="card-grid section">
           {list.map((g) => <li><GameCard locale={locale} game={g} headingLevel="h2" /></li>)}
         </ul>
-        <AdSlot locale={locale} slot={`skill-${skill}`} />
+        {/* A short list is mostly navigation: no ad until the page has real substance. */}
+        {list.length >= 3 && <AdSlot locale={locale} slot={`skill-${skill}`} />}
       </>
     ) : (
       <div class="section">

@@ -80,8 +80,10 @@ test('language picker keeps you on the same page', async ({ page }) => {
 test('library filters by skill, length and language, with an empty state', async ({ page }) => {
   await page.goto('/en/games/');
   const cards = page.locator('[data-filter-item]:visible');
-  // Every live game: 5 memory/attention games, Pattern Pop, Mirror Match, Number Bazaar.
-  await expect(cards).toHaveCount(8);
+  // Every built game: 5 memory/attention games and Number Bazaar. Stand-ins
+  // for unbuilt games (Pattern Pop, Mirror Match) are not listed.
+  await expect(cards).toHaveCount(6);
+  await expect(page.locator('[data-filter-item]', { hasText: 'Pattern Pop' })).toHaveCount(0);
 
   await page.locator('label.opt', { hasText: 'Numbers' }).click();
   await expect(cards).toHaveCount(1);
@@ -93,11 +95,11 @@ test('library filters by skill, length and language, with an empty state', async
   expect(await visibleAds(page)).toBe(0);
 
   await page.locator('[data-filter-clear]').click();
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(6);
   await expect(page.locator('#library-empty')).toBeHidden();
 
   await page.locator('label.opt', { hasText: 'हिंदी' }).click();
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(6);
   expect(await axe(page)).toEqual([]);
 });
 
@@ -109,13 +111,19 @@ test('skill page with no games shows an empty state and is noindex', async ({ pa
 });
 
 test('game round: no ads while playing, pause works, results show replay, next games and a separated ad', async ({ page }) => {
+  // On a built game the content ad sits well below the game: Google advises
+  // at least 150 px between ads and a game.
+  await page.goto('/en/games/memory-market/');
+  const stage = await page.locator('[data-stage]').boundingBox();
+  const contentAd = await page.locator('[data-ad-slot="game-content"]').boundingBox();
+  expect(contentAd!.y - (stage!.y + stage!.height)).toBeGreaterThanOrEqual(150);
+
+  // A stand-in (practice round for an unbuilt game) carries no ads at all.
+  await page.addInitScript(() => sessionStorage.setItem('bg.preview.adBreak', '1'));
   await page.goto('/en/games/pattern-pop/');
   const shell = page.locator('[data-game-shell]');
   await expect(shell).toHaveAttribute('data-state', 'ready');
-  // The content ad sits well below the Play button.
-  const play = await page.locator('[data-play]').boundingBox();
-  const contentAd = await page.locator('[data-ad-slot="game-content"]').boundingBox();
-  expect(contentAd!.y - (play!.y + play!.height)).toBeGreaterThan(200);
+  expect(await page.locator('.ad-slot:visible').count()).toBe(0);
 
   await page.locator('[data-play]').click();
   await expect(shell).toHaveAttribute('data-state', 'playing');
@@ -152,7 +160,8 @@ test('game round: no ads while playing, pause works, results show replay, next g
   await expect(page.locator('[data-best]')).toHaveText(/Your best: 6|A new personal best/);
 
   // The next-game choice is a real link the player chooses. After two
-  // completed rounds an optional break may come first, with Continue.
+  // completed rounds an optional break may come first, with Continue
+  // (previewed here: breaks are off until H5 Games Ads is approved).
   const href = await next.first().getAttribute('href');
   await next.first().click();
   await expect(page.locator('[data-ad-break]')).toBeVisible();
