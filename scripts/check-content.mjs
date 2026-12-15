@@ -4,9 +4,10 @@
 //   node scripts/check-content.mjs            errors fail; drafts are warnings
 //   node scripts/check-content.mjs --release  drafts and review notes also fail
 //
-// Checks: UI strings match across languages, every live game and skill has
-// complete text within the length limits, banned "brain-boost" claims are
-// absent, and info pages exist in every language.
+// Checks: UI strings match across languages, every playable game and skill
+// has complete text within the length limits, in-game strings have the same
+// keys in every language, every playable game is registered with a module,
+// banned "brain-boost" claims are absent, and info pages exist everywhere.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,13 +64,25 @@ for (const l of locales) {
   }
 }
 
-// 3. Games. Live slugs are read from src/data/games.ts.
+// 3. Games. Playable (live and placeholder) slugs come from src/data/games.ts.
 const gamesSrc = readFileSync(join(root, 'src/data/games.ts'), 'utf8');
-const live = [...gamesSrc.matchAll(/slug: '([a-z-]+)'[^}]*status: 'live'/g)].map((m) => m[1]);
-if (live.length === 0) err('games.ts: no live games found');
+const live = [...gamesSrc.matchAll(/slug: '([a-z-]+)'[^}]*status: '(?:live|placeholder)'/g)].map((m) => m[1]);
+if (live.length === 0) err('games.ts: no playable games found');
+
+// 3a. Registration: every playable game maps to a module file.
+const registrySrc = readFileSync(join(root, 'src/games/registry.ts'), 'utf8');
+const registered = Object.fromEntries(
+  [...registrySrc.matchAll(/'([a-z0-9-]+)':\s*\{\s*module:\s*'([a-z0-9-]+)'/g)].map((m) => [m[1], m[2]]),
+);
+for (const slug of live) {
+  const module = registered[slug];
+  if (!module) err(`registry.ts: playable game "${slug}" is not registered`);
+  else if (!existsSync(join(root, `src/games/${module}.ts`))) err(`registry.ts: "${slug}" uses module "${module}" but src/games/${module}.ts does not exist`);
+}
+
 for (const slug of live) {
   const have = locales.filter((l) => existsSync(join(root, `src/content/games/${l}/${slug}.json`)));
-  if (have.length === 0) err(`game "${slug}" is live but has no text in any language`);
+  if (have.length === 0) err(`game "${slug}" is playable but has no text in any language`);
   for (const l of have) {
     const g = json(`src/content/games/${l}/${slug}.json`);
     const where = `games/${l}/${slug}.json`;
@@ -89,8 +102,28 @@ for (const slug of live) {
     g.tips?.forEach((s, i) => words(s) > 25 && err(`${where}: tip ${i + 1} is over 25 words`));
     if (g.questions && (g.questions.length < 3 || g.questions.length > 5)) err(`${where}: questions must have 3–5 items`);
     g.questions?.forEach((q, i) => (!q.q || !q.a) && err(`${where}: question ${i + 1} needs q and a`));
+    if (g.ui !== undefined) {
+      if (typeof g.ui !== 'object' || Array.isArray(g.ui)) err(`${where}: "ui" must be an object of strings`);
+      for (const [k, v] of Object.entries(g.ui ?? {})) {
+        if (typeof v === 'object' && typeof v.other !== 'string') err(`${where}: ui "${k}" plural needs an "other" form`);
+        if (typeof v !== 'object' && typeof v !== 'string') err(`${where}: ui "${k}" must be text`);
+      }
+    }
     lint(where, JSON.stringify(g));
     if (g.review?.status !== 'native-reviewed') warn(`${where}: not yet reviewed by a native speaker (status "${g.review?.status}")`);
+  }
+}
+
+// 3b. In-game strings: same keys in every language that has the game.
+for (const slug of live) {
+  const sets = locales
+    .filter((l) => existsSync(join(root, `src/content/games/${l}/${slug}.json`)))
+    .map((l) => [l, new Set(Object.keys(json(`src/content/games/${l}/${slug}.json`).ui ?? {}))]);
+  for (const [l, keysA] of sets) {
+    for (const [m, keysB] of sets) {
+      if (l === m) continue;
+      for (const k of keysA) if (!keysB.has(k)) err(`games/${m}/${slug}.json: ui is missing "${k}" (present in ${l})`);
+    }
   }
 }
 
@@ -112,5 +145,5 @@ for (const l of locales) {
 
 for (const w of warnings) console.warn(`warn  ${w}`);
 for (const e of errors) console.error(`error ${e}`);
-console.log(`Content check: ${live.length} live games, ${errors.length} errors, ${warnings.length} warnings${release ? ' (release mode)' : ''}.`);
+console.log(`Content check: ${live.length} playable games, ${errors.length} errors, ${warnings.length} warnings${release ? ' (release mode)' : ''}.`);
 process.exit(errors.length ? 1 : 0);

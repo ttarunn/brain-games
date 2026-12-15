@@ -58,7 +58,10 @@
     "lengthShort": "Up to 2 min",
     "lengthMedium": "2 to 3 min",
     "anyLanguage": "Any",
-    "shown": { "one": "{count} game shown", "other": "{count} games shown" },
+    "shown": {
+      "one": "{count} game shown",
+      "other": "{count} games shown"
+    },
     "emptyTitle": "No games match these filters",
     "emptyText": "Try another skill or round length, or clear the filters to see every game.",
     "clear": "Clear filters",
@@ -70,7 +73,10 @@
     "metaTitle": "Free {skill} games, play online",
     "metaDescription": "Free {skill} games in short rounds. Play online in Hindi or English, no download or sign-up.",
     "h1": "{skill} games",
-    "count": { "one": "{count} game", "other": "{count} games" },
+    "count": {
+      "one": "{count} game",
+      "other": "{count} games"
+    },
     "howTitle": "How these games work",
     "howText": "Every game here has short rounds, works without sound, and can be played at Relaxed, Standard or Brisk pace. Games practise a skill; they don't measure or improve intelligence.",
     "others": "Other skills",
@@ -93,7 +99,6 @@
     "factsTitle": "At a glance",
     "factTime": "Time per round",
     "factSkill": "Skill",
-    "factControls": "Controls",
     "factLanguages": "Languages",
     "factCost": "Cost",
     "factCostValue": "Free, no sign-up",
@@ -105,10 +110,12 @@
       "partial": "Partly playable",
       "none": "Not playable (visual game)"
     },
-    "controls": {
+    "factInputs": "Controls",
+    "inputs": {
       "tap": "Tap",
-      "tap-swipe": "Tap or swipe",
-      "tap-drag": "Tap, or drag if you prefer"
+      "swipe": "Swipe",
+      "drag": "Drag",
+      "keyboard": "Keyboard"
     }
   },
   "shell": {
@@ -156,16 +163,14 @@
     "nextOther": "Different skill",
     "nextNew": "New to you",
     "nextNone": "You've tried every game so far. Play this one again or browse the library.",
-    "browse": "Browse all games"
-  },
-  "practice": {
-    "notice": "Practice round: this game is still being built. Try the controls here.",
-    "prompt": "Tap the glowing diamond",
-    "target": "Diamond {n}",
-    "targetLit": "Diamond {n}, glowing",
-    "wentWell": "You found every glowing diamond.",
-    "wentWellMisses": "You kept going after a miss.",
-    "tip": "Try Relaxed pace if you want more time."
+    "browse": "Browse all games",
+    "standInNotice": "Practice round: this game is still being built. Try the controls here.",
+    "time": "Time: {time}",
+    "roundsThisVisit": {
+      "one": "{count} round played this visit",
+      "other": "{count} rounds played this visit"
+    },
+    "leaveResults": "Back to the start"
   },
   "ad": {
     "label": "Advertisement",

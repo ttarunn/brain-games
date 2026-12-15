@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 // End-to-end checks against the production build (npm run build first).
 // Runs on a 360 x 800 touch phone profile, the design's baseline device.
 export default defineConfig({
-  testDir: './tests',
+  testDir: './tests/e2e',
   fullyParallel: true,
   reporter: [['list']],
   use: {

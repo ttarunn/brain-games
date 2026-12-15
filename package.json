@@ -9,7 +9,9 @@
     "check:content": "node scripts/check-content.mjs",
     "check:content:release": "node scripts/check-content.mjs --release",
     "check": "astro check && node scripts/check-content.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:unit": "vitest run",
+    "test": "vitest run && playwright test"
   },
   "dependencies": {
     "astro": "^7.5.1"
@@ -17,8 +19,10 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.8",
     "axe-core": "^4.14.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "private": true,
   "type": "module"

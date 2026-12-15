@@ -16,14 +16,13 @@ import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
 import { locales, localePath, type Locale } from '../../../../i18n/locales';
 import { useTranslations } from '../../../../i18n/t';
 import { gameLanguages, gameText, liveGamesIn, skillTexts } from '../../../../content';
-import { games, gameBySlug } from '../../../../data/games';
+import { playableGames, gameBySlug } from '../../../../data/games';
 import { minutesLabel } from '../../../../lib/format';
 import { breadcrumbLd, videoGameLd } from '../../../../lib/seo';
 
 export function getStaticPaths() {
-  return games
-    .filter((g) => g.status === 'live')
-    .flatMap((g) => locales.filter((l) => gameText(l, g.slug)).map((lang) => ({ params: { lang, slug: g.slug } })));
+  // Live games and internal placeholders get pages; placeholders are noindex.
+  return playableGames.flatMap((g) => locales.filter((l) => gameText(l, g.slug)).map((lang) => ({ params: { lang, slug: g.slug } })));
 }
 
 const locale = Astro.params.lang as Locale;
@@ -58,6 +57,7 @@ const crumbs = [
   description={text.metaDescription}
   alternates={alternates}
   skipTarget="game"
+  noindex={game.status !== 'live'}
   jsonLd={[
     breadcrumbLd(site, [...crumbs.map((c) => ({ name: c.label, path: c.href })), { name: text.name, path }]),
     videoGameLd(site, game, text, path, skillName, languages),

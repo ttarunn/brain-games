@@ -1,7 +1,8 @@
 ---
 // Shared game shell: ready, loading, error, playing/paused (controls bar,
-// pause and help dialogs), results (score, replay, next-game choice) and the
-// results ad slot. Behaviour lives in src/scripts/game-shell.ts.
+// pause and help dialogs), results (score, time, replay, exit, next-game
+// choice) and the results ad slot. Behaviour: src/scripts/game-shell.ts,
+// which drives src/games/framework/round.ts.
 import AdSlot from './AdSlot.astro';
 import Diamond from './Diamond.astro';
 import SkillIcon from './SkillIcon.astro';
@@ -11,6 +12,8 @@ import { localePath, type Locale } from '../i18n/locales';
 import { messagesFor, useTranslations } from '../i18n/t';
 import { gameText, liveGamesIn, skillTexts, type GameText } from '../content';
 import { minutesLabel } from '../lib/format';
+import { registry } from '../games/registry';
+import { assertRegistered, resolveGameMeta } from '../games/meta';
 
 interface Props {
   locale: Locale;
@@ -18,23 +21,27 @@ interface Props {
   text: GameText;
 }
 const { locale, game, text } = Astro.props;
+assertRegistered(game);
+const registration = registry[game.slug];
 const t = useTranslations(locale);
 const skills = skillTexts(locale);
+// Next-game candidates: live games only; placeholders are never suggested.
 const candidates = liveGamesIn(locale).map((g) => ({
-  slug: g.slug,
+  id: g.slug,
   name: gameText(locale, g.slug)!.name,
-  group: g.group,
+  skill: g.group,
   skillName: skills[g.group].name,
   minutes: minutesLabel(t, g),
   url: localePath(locale, `games/${g.slug}`),
 }));
+const moduleText = gameText(locale, registration.module);
+if (!moduleText?.ui) throw new Error(`Module "${registration.module}" has no ui strings in "${locale}"`);
 const config = {
-  slug: game.slug,
   locale,
-  group: game.group,
+  meta: resolveGameMeta(locale, game),
   related: game.related,
-  messages: messagesFor(locale, 'shell'),
-  practice: messagesFor(locale, 'practice'),
+  shell: messagesFor(locale, 'shell'),
+  gameUi: moduleText.ui,
   candidates,
 };
 ---
@@ -62,6 +69,7 @@ const config = {
     <div class="view view-error" data-view="error" data-error>
       <EmptyState tone="error" headingLevel="h3" title={t('shell.errorTitle')} text={t('shell.errorText')}>
         <button type="button" class="btn btn-primary" data-retry>{t('shell.retry')}</button>
+        <button type="button" class="btn" data-error-exit>{t('shell.leaveResults')}</button>
       </EmptyState>
     </div>
 
@@ -82,6 +90,7 @@ const config = {
           </button>
         </span>
       </div>
+      {registration.standIn && <p class="stand-in">{t('shell.standInNotice')}</p>}
       <div class="mount" data-game-mount></div>
     </div>
 
@@ -90,6 +99,7 @@ const config = {
       <h3 class="results-title" data-results-title tabindex="-1">{t('shell.resultsTitle')}</h3>
       <p class="score" data-score></p>
       <p class="best" data-best></p>
+      <p class="stats"><span data-time></span><br /><span data-visit-rounds></span></p>
       <dl class="feedback">
         <div><dt>{t('shell.wentWell')}</dt><dd data-went-well></dd></div>
         <div><dt>{t('shell.tip')}</dt><dd data-tip></dd></div>
@@ -97,6 +107,7 @@ const config = {
       <div class="actions">
         <button type="button" class="btn btn-primary" data-play-again>{t('shell.playAgain')}</button>
         <button type="button" class="btn" data-change-settings>{t('shell.changeSettings')}</button>
+        <button type="button" class="btn-text" data-exit-results>{t('shell.leaveResults')}</button>
       </div>
       <section class="next" aria-labelledby="next-title">
         <h3 id="next-title">{t('shell.nextTitle')}</h3>
@@ -236,17 +247,17 @@ const config = {
   .help-steps { padding-left: var(--s6); }
   .help-controls { color: var(--ink-soft); }
 
-  /* Practice round (rendered by src/games/practice-round.ts) */
-  .mount :global(.practice-notice) { font-size: var(--text-sm); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: var(--s2) var(--s3); max-width: 28rem; }
-  .mount :global(.practice-prompt) { font-weight: 600; font-size: var(--text-md); text-align: center; margin: var(--s4) 0; }
-  .mount :global(.practice-grid) { display: grid; grid-template-columns: repeat(3, minmax(72px, 96px)); gap: var(--s4); justify-content: center; }
-  .mount :global(.practice-target) {
-    aspect-ratio: 1; display: grid; place-items: center; padding: var(--s2);
-    background: var(--paper); border: 2px solid var(--rule); border-radius: var(--radius); cursor: pointer;
-    color: var(--ink-soft); touch-action: manipulation;
+  /* Stand-in notice while a game is still being built. */
+  .stand-in {
+    margin: var(--s3) var(--s4) 0; padding: var(--s2) var(--s3);
+    font-size: var(--text-sm); background: var(--paper);
+    border: 1px solid var(--rule); border-radius: var(--radius-sm);
   }
-  .mount :global(.practice-target svg) { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; }
-  .mount :global(.practice-target.is-lit) { color: var(--skill); border-color: var(--skill); border-width: 3px; }
-  .mount :global(.practice-target.is-lit svg) { fill: var(--marigold); fill-opacity: 0.9; stroke-width: 2; }
-  .mount :global(.practice-target.is-miss) { border-style: dashed; border-color: var(--ink-soft); }
+  .stats { text-align: center; color: var(--ink-soft); font-size: var(--text-sm); margin: calc(-1 * var(--s3)) auto var(--s4); font-variant-numeric: tabular-nums; }
+  .feedback div[hidden] { display: none; }
+  .btn-text {
+    min-height: var(--tap); border: 0; background: none; cursor: pointer;
+    color: var(--action); text-decoration: underline; text-underline-offset: 0.15em;
+  }
+  @media (min-width: 600px) { .btn-text { grid-column: span 2; } }
 </style>

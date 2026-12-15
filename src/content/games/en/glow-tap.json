@@ -1,0 +1,27 @@
+{
+  "name": "Glow Tap",
+  "pitch": "A one-minute warm-up: tap the diamond that glows, wherever it moves.",
+  "metaTitle": "Glow Tap: a 1-minute warm-up game",
+  "metaDescription": "Tap the glowing diamond as it moves around a small grid. A one-minute warm-up round, free, no sign-up, in Hindi or English.",
+  "answerFirst": "Glow Tap is a free one-minute warm-up game. One diamond in a small grid glows at a time. Tap it, and another one lights up. Find every glowing diamond to finish the round. Relaxed pace has fewer diamonds, and Brisk pace has more.",
+  "howTo": ["Look for the diamond that is glowing.", "Tap it to light the next one.", "Find them all to finish the round."],
+  "controlsText": "Tap, or use Tab and Enter on a keyboard.",
+  "accessibilityText": "Fully playable with a screen reader: each diamond says whether it is glowing.",
+  "tips": ["Keep your eyes on the middle of the grid.", "A wrong tap never ends the round.", "Choose Relaxed pace for a shorter round."],
+  "practises": "Glow Tap is a simple warm-up for noticing a change on screen. It does not measure attention or reaction time.",
+  "questions": [
+    { "q": "How long is a round?", "a": "About one minute: five to eight diamonds, depending on pace." },
+    { "q": "Is there a timer?", "a": "No. Take as long as you like." },
+    { "q": "Do I need sound?", "a": "No. Sound is off by default; if you turn it on, a soft tone plays for each find." }
+  ],
+  "ui": {
+    "prompt": "Tap the glowing diamond",
+    "target": "Diamond {n}",
+    "targetLit": "Diamond {n}, glowing",
+    "wentWellPerfect": "You found every glowing diamond on the first try.",
+    "wentWellMisses": { "one": "You found {count} diamond on the first try and kept going.", "other": "You found {count} diamonds on the first try and kept going." },
+    "tip": "Try Relaxed pace for a shorter, calmer round.",
+    "tipRelaxed": "Try Brisk pace when you want a longer round."
+  },
+  "review": { "status": "draft" }
+}

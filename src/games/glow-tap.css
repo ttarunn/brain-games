@@ -1,0 +1,17 @@
+/* Glow Tap styles. Loaded with the game's code, only when Play is tapped. */
+.glow-tap { width: 100%; max-width: 28rem; margin: 0 auto; }
+.glow-tap-prompt { font-weight: 600; font-size: var(--text-md); text-align: center; margin: var(--s4) 0; }
+.glow-tap-grid { display: grid; grid-template-columns: repeat(3, minmax(72px, 1fr)); gap: var(--s4); }
+.glow-tap-target {
+  aspect-ratio: 1; display: grid; place-items: center; padding: var(--s2);
+  background: var(--paper); border: 2px solid var(--rule); border-radius: var(--radius);
+  color: var(--ink-soft); cursor: pointer; touch-action: manipulation;
+}
+.glow-tap-target svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; }
+/* Lit target: border, fill and a thicker outline, so colour isn't the only cue. */
+.glow-tap-target.is-lit { color: var(--skill, var(--action)); border-color: var(--skill, var(--action)); border-width: 3px; }
+.glow-tap-target.is-lit svg { fill: var(--marigold); fill-opacity: 0.9; stroke-width: 2.5; }
+.glow-tap:not(.is-still) .glow-tap-target.is-lit svg { animation: glow-tap-pulse 1.6s ease-in-out infinite; }
+/* A miss: dashed outline for a moment. No shaking, no red. */
+.glow-tap-target.is-miss { border-style: dashed; border-color: var(--ink-soft); }
+@keyframes glow-tap-pulse { 50% { transform: scale(0.92); } }

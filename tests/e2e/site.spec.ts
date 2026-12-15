@@ -5,6 +5,12 @@ const require = createRequire(import.meta.url);
 const axePath = require.resolve('axe-core');
 
 async function axe(page: Page) {
+  // Let any smooth scroll finish: mid-scroll, the sticky header briefly
+  // overlaps links, which axe would report as small targets.
+  await page.waitForFunction(() => new Promise<boolean>((resolve) => {
+    const y = window.scrollY;
+    setTimeout(() => resolve(window.scrollY === y), 150);
+  }));
   await page.addScriptTag({ path: axePath });
   return page.evaluate(async () => {
     // @ts-expect-error axe is injected above
@@ -19,11 +25,26 @@ async function visibleAds(page: Page) {
   return page.locator('.ad-slot:visible').count();
 }
 
-/** Tap the glowing diamond until the practice round ends. */
+/** Tap the glowing diamond until the round ends (Glow Tap, any pace). */
 async function finishPracticeRound(page: Page) {
-  for (let i = 0; i < 6; i++) {
-    await page.locator('.practice-target.is-lit').click();
+  const shell = page.locator('[data-game-shell]');
+  await expect(shell).toHaveAttribute('data-state', 'playing');
+  for (let i = 0; i < 12 && (await shell.getAttribute('data-state')) === 'playing'; i++) {
+    await page.locator('.glow-tap-target.is-lit').click();
   }
+  await expect(shell).toHaveAttribute('data-state', 'results');
+}
+
+/** Collect framework events (the bg:game-event CustomEvent) from page load. */
+async function collectEvents(page: Page) {
+  await page.addInitScript(() => {
+    (window as unknown as { __events: unknown[] }).__events = [];
+    window.addEventListener('bg:game-event', (e) => {
+      (window as unknown as { __events: unknown[] }).__events.push((e as CustomEvent).detail);
+    });
+  });
+  return async () =>
+    page.evaluate(() => (window as unknown as { __events: { name: string; gameId: string; sessionId: string; data: Record<string, unknown> }[] }).__events);
 }
 
 test('landing page offers both languages', async ({ page }) => {
@@ -146,7 +167,7 @@ test('leave game from pause returns to the ready state', async ({ page }) => {
 
 test('game load failure shows an error state with a working retry', async ({ page }) => {
   let fail = true;
-  await page.route('**/practice-round*', (route) => (fail ? route.abort() : route.continue()));
+  await page.route('**/glow-tap*', (route) => (fail ? route.abort() : route.continue()));
   await page.goto('/en/games/pattern-pop/');
   await page.locator('[data-play]').click();
   await expect(page.locator('[data-game-shell]')).toHaveAttribute('data-state', 'error');
@@ -161,7 +182,7 @@ test('keyboard: Play, then play the round with Tab and Enter', async ({ page }) 
   await page.locator('[data-play]').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-game-shell]')).toHaveAttribute('data-state', 'playing');
-  await page.locator('.practice-target.is-lit').focus();
+  await page.locator('.glow-tap-target.is-lit').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-progress]')).toHaveText('2 of 6');
 });
@@ -199,3 +220,98 @@ for (const path of ['/hi/games/pattern-pop/', '/en/about/', '/hi/privacy/', '/hi
     expect(await axe(page)).toEqual([]);
   });
 }
+
+test('events: started, abandoned (restart and exit), completed, next game, session ended', async ({ page }) => {
+  const events = await collectEvents(page);
+  await page.goto('/en/games/memory-market/');
+  await page.locator('[data-play]').click();
+  await page.locator('[data-pause]').click();
+  await page.locator('[data-restart]').click();
+  await expect(page.locator('[data-game-shell]')).toHaveAttribute('data-state', 'playing');
+  await page.locator('[data-pause]').click();
+  await page.locator('[data-leave]').click();
+  await page.locator('[data-play]').click();
+  await finishPracticeRound(page);
+  const before = await events();
+  expect(before.map((e) => e.name)).toEqual([
+    'game_started', 'round_abandoned', 'game_started', 'round_abandoned', 'game_started', 'round_completed',
+  ]);
+  expect(before[1].data.reason).toBe('restart');
+  expect(before[3].data.reason).toBe('exit');
+  expect(before[0].data).toMatchObject({ moduleId: 'glow-tap', standIn: true, attempt: 1, pace: 'standard' });
+  expect(before[5].data).toMatchObject({ score: 6, total: 6 });
+  expect(new Set(before.map((e) => e.gameId))).toEqual(new Set(['memory-market']));
+  expect(new Set(before.map((e) => e.sessionId)).size).toBe(1);
+
+  // Choosing a next game reports the choice, then ends the session.
+  const link = page.locator('[data-next-list] a').first();
+  const to = await link.getAttribute('data-next-game');
+  await page.evaluate(() => {
+    // Keep the page so the events can be read: stop the navigation.
+    document.querySelector('[data-next-list] a')!.addEventListener('click', (e) => e.preventDefault());
+  });
+  await link.click();
+  const after = await events();
+  expect(after.slice(-2).map((e) => e.name)).toEqual(['next_game_selected', 'session_ended']);
+  expect(after.at(-2)!.data).toMatchObject({ toGameId: to, position: 1 });
+  expect(after.at(-1)!.data).toMatchObject({ reason: 'next_game', roundsStarted: 3, roundsCompleted: 1, roundsAbandoned: 2 });
+});
+
+test('events: leaving the page mid-round abandons it and ends the session', async ({ page }) => {
+  const events = await collectEvents(page);
+  await page.goto('/hi/games/glow-tap/');
+  await page.locator('[data-play]').click();
+  await page.locator('.glow-tap-target.is-lit').click();
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false })));
+  const list = await events();
+  expect(list.map((e) => e.name)).toEqual(['game_started', 'round_abandoned', 'session_ended']);
+  expect(list[1].data).toMatchObject({ reason: 'page_exit', progressCurrent: 2, progressTotal: 6 });
+  expect(list[0].data).toMatchObject({ moduleId: 'glow-tap', standIn: false });
+});
+
+test('placeholder game has its own noindex page and is never listed or suggested', async ({ page, request }) => {
+  await page.goto('/hi/games/glow-tap/');
+  await expect(page.locator('h1')).toHaveText('चमक टैप');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('.stand-in')).toHaveCount(0);
+  await page.locator('[data-play]').click();
+  await expect(page.locator('.glow-tap-prompt')).toHaveText('चमकते हीरे पर टैप करें');
+  await expect(page.locator('[data-progress]')).toHaveText('6 में से 1');
+  await finishPracticeRound(page);
+  await expect(page.locator('[data-score]')).toHaveText('6 में से 6');
+  await expect(page.locator('[data-visit-rounds]')).toHaveText(/इस बार 1 राउंड खेला/);
+  await expect(page.locator('[data-next-list] a[data-next-game="glow-tap"]')).toHaveCount(0);
+
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).not.toContain('glow-tap');
+  await page.goto('/en/games/');
+  await expect(page.locator('a[href*="glow-tap"]')).toHaveCount(0);
+});
+
+test('stand-in notice shows on MVP games that are not built yet', async ({ page }) => {
+  await page.goto('/en/games/pattern-pop/');
+  await page.locator('[data-play]').click();
+  await expect(page.locator('.stand-in')).toHaveText(/Practice round/);
+});
+
+test('pace setting reaches the game, and results offer exit back to the start', async ({ page }) => {
+  await page.goto('/en/games/glow-tap/');
+  await page.locator('#game-settings summary').click();
+  await page.locator('input[name="pace"][value="relaxed"]').check();
+  await page.locator('[data-play]').click();
+  await expect(page.locator('[data-progress]')).toHaveText('1 of 5');
+  await finishPracticeRound(page);
+  await expect(page.locator('[data-score]')).toHaveText('5 of 5');
+  await expect(page.locator('[data-time]')).toHaveText(/^Time: \d+:\d\d$/);
+  await page.locator('[data-exit-results]').click();
+  await expect(page.locator('[data-game-shell]')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('[data-play]')).toBeFocused();
+});
+
+test('game metadata is shown on the page: inputs and accessibility notes', async ({ page }) => {
+  await page.goto('/en/games/glow-tap/');
+  await expect(page.locator('.facts')).toContainText('Tap, Keyboard');
+  await expect(page.locator('.facts')).toContainText('Fully playable');
+  await expect(page.locator('.instructions')).toContainText('Fully playable with a screen reader');
+  expect(await axe(page)).toEqual([]);
+});

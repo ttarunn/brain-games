@@ -17,7 +17,7 @@ const t = useTranslations(locale);
 const rows = [
   [t('game.factTime'), minutesLabel(t, game)],
   [t('game.factSkill'), skillName],
-  [t('game.factControls'), t(`game.controls.${game.controls}`)],
+  [t('game.factInputs'), game.inputs.map((i) => t(`game.inputs.${i}`)).join(', ')],
   [t('game.factLanguages'), languages.map((l) => localeInfo[l].nativeName).join(', ')],
   [t('game.factCost'), t('game.factCostValue')],
   [t('game.factSound'), t('game.factSoundValue')],

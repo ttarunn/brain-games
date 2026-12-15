@@ -19,6 +19,12 @@ export interface GameText {
   tips: string[];
   practises: string;
   questions: { q: string; a: string }[];
+  /**
+   * In-game strings for the game module, read through ctx.t('key').
+   * Plural entries use { "one": "...", "other": "..." }.
+   * Every language must have the same keys (checked before each build).
+   */
+  ui?: Record<string, string | { one?: string; other: string }>;
   review: { status: ReviewStatus; reviewer?: string; date?: string };
 }
 

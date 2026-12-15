@@ -1,8 +1,10 @@
-// Player preferences and progress, stored only in this browser.
-// No accounts, cookies or network calls. Every read and write is wrapped,
-// because storage can be blocked (private mode, full storage, policy).
+// Player preferences, stored only in this browser. Progress (scores, rounds,
+// the anonymous visit) lives in src/games/framework/progress.ts.
+// Every read and write is wrapped, because storage can be blocked.
+import type { GameSettings, Pace } from '../games/framework/types';
+import { PROGRESS_KEY, VISIT_KEY } from '../games/framework/progress';
 
-export type Pace = 'relaxed' | 'standard' | 'brisk';
+export type { Pace };
 
 export interface Prefs {
   pace: Pace;
@@ -11,45 +13,27 @@ export interface Prefs {
   largeText: boolean;
 }
 
-export interface Progress {
-  /** Slugs of games the player has finished at least one round of. */
-  played: string[];
-  /** Best score per game slug. */
-  best: Record<string, number>;
-}
-
 // The inline script in BaseLayout reads PREFS_KEY too; keep the names in sync.
 export const PREFS_KEY = 'bg.prefs';
-export const PROGRESS_KEY = 'bg.progress';
 
 const defaultPrefs: Prefs = { pace: 'standard', sound: false, reducedMotion: false, largeText: false };
-const defaultProgress: Progress = { played: [], best: {} };
-
-function read<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? { ...fallback, ...JSON.parse(raw) } : { ...fallback };
-  } catch {
-    return { ...fallback };
-  }
-}
-
-function write(key: string, value: unknown): boolean {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export function getPrefs(): Prefs {
-  return read(PREFS_KEY, defaultPrefs);
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    return raw ? { ...defaultPrefs, ...JSON.parse(raw) } : { ...defaultPrefs };
+  } catch {
+    return { ...defaultPrefs };
+  }
 }
 
 export function setPrefs(patch: Partial<Prefs>): Prefs {
   const next = { ...getPrefs(), ...patch };
-  write(PREFS_KEY, next);
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+  } catch {
+    /* settings still apply for this page */
+  }
   applyPrefs(next);
   return next;
 }
@@ -67,25 +51,18 @@ export function prefersReducedMotion(): boolean {
   return getPrefs().reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function getProgress(): Progress {
-  return read(PROGRESS_KEY, defaultProgress);
+/** Settings handed to a game when a round starts. */
+export function gameSettings(): GameSettings {
+  const p = getPrefs();
+  return { pace: p.pace, sound: p.sound, reducedMotion: prefersReducedMotion() };
 }
 
-/** Record a finished round. Returns the previous best (undefined if none). */
-export function recordRound(slug: string, score: number): number | undefined {
-  const progress = getProgress();
-  const previous = progress.best[slug];
-  if (!progress.played.includes(slug)) progress.played.push(slug);
-  if (previous === undefined || score > previous) progress.best[slug] = score;
-  write(PROGRESS_KEY, progress);
-  return previous;
-}
-
-/** Remove everything this site stored on the device. */
+/** Remove everything this site stored on the device: settings, progress, visit. */
 export function clearAll(): boolean {
   try {
     localStorage.removeItem(PREFS_KEY);
     localStorage.removeItem(PROGRESS_KEY);
+    sessionStorage.removeItem(VISIT_KEY);
     applyPrefs(defaultPrefs);
     return true;
   } catch {
