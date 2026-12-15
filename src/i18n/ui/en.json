@@ -174,7 +174,9 @@
   },
   "ad": {
     "label": "Advertisement",
-    "placeholder": "Ad space"
+    "placeholder": "Ad space",
+    "continue": "Continue playing",
+    "closeBreak": "Close the ad and continue"
   },
   "data": {
     "clear": "Clear saved data on this phone",

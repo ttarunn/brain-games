@@ -10,16 +10,17 @@ Brain Games is free to play and will be paid for by advertising. No ad network i
 ## Where ads can appear
 
 - On content pages such as the home page, the game library and these information pages.
-- On a game page, below the instructions, before you start.
-- After a round ends, below your results and the next-game choices.
+- On a game page, in the text below the instructions, well away from Play.
+- Sometimes between games: after you finish a round and choose Play again or a next game, a short ad break may appear. "Continue playing" and the close button work straight away, and there's never a break before your first two rounds of a visit.
 
 ## Where ads never appear
 
 - While you are playing or have paused a round.
-- Next to or on top of game controls, buttons or game cards.
+- Next to or on top of game controls, buttons, game cards, instructions or your results.
+- As a condition for playing: no game, level or hint is ever locked behind an ad.
 - As pop-ups, sticky bars or full-screen ads during play.
 
-Every ad sits in a grey frame labelled "Advertisement" in the page's language, with clear space around it. We will never ask you to click an ad.
+Every ad sits in a grey frame labelled "Advertisement", with at least 48 pixels of clear space around it. We will never ask you to click an ad.
 
 ## Cookies
 

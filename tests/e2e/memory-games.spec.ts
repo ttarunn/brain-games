@@ -34,7 +34,8 @@ async function noAdsVisible(page: Page) {
 async function expectResults(page: Page) {
   await expect(page.locator('[data-game-shell]')).toHaveAttribute('data-state', 'results');
   await expect(page.locator('[data-next-list] a')).toHaveCount(3);
-  await expect(page.locator('[data-ad-slot="game-results"]')).toBeVisible();
+  // Results are never covered or accompanied by an ad.
+  expect(await page.locator('[data-game-shell] .ad-slot:visible').count()).toBe(0);
   await expect(page.locator('[data-tip]')).not.toHaveText('');
 }
 

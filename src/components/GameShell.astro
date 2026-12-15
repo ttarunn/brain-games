@@ -3,7 +3,6 @@
 // pause and help dialogs), results (score, time, replay, exit, next-game
 // choice) and the results ad slot. Behaviour: src/scripts/game-shell.ts,
 // which drives src/games/framework/round.ts.
-import AdSlot from './AdSlot.astro';
 import Diamond from './Diamond.astro';
 import SkillIcon from './SkillIcon.astro';
 import EmptyState from './EmptyState.astro';
@@ -116,8 +115,6 @@ const config = {
           {t('shell.nextNone')} <a href={localePath(locale, 'games')}>{t('shell.browse')}</a>
         </p>
       </section>
-      <hr class="results-divider" />
-      <AdSlot locale={locale} slot="game-results" height={250} hidden />
     </div>
 
     <dialog class="sheet" data-pause-dialog aria-labelledby="pause-title">
@@ -128,6 +125,21 @@ const config = {
         <button type="button" class="btn btn-block" data-restart>{t('shell.restart')}</button>
         <button type="button" class="btn btn-block" data-leave>{t('shell.leave')}</button>
       </div>
+    </dialog>
+
+    <!-- Optional ad break between completed games (src/scripts/ad-break.ts).
+         Continue and close work immediately; nothing waits on the ad. -->
+    <dialog class="sheet ad-break" data-ad-break aria-labelledby="ad-break-label">
+      <div class="ad-break-head">
+        <span class="ad-slot-label" id="ad-break-label">{t('ad.label')}</span>
+        <button type="button" class="ad-break-close" data-break-close aria-label={t('ad.closeBreak')}>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="ad-slot ad-break-slot" data-ad-slot="game-break">
+        <div class="ad-slot-frame" data-ad-frame style="min-height:250px"><span>{t('ad.placeholder')}</span></div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block ad-break-continue" data-break-continue>{t('ad.continue')}</button>
     </dialog>
 
     <dialog class="sheet" data-help-dialog aria-labelledby="help-title">
@@ -233,8 +245,6 @@ const config = {
   .next-list :global(.next-why) { font-size: var(--text-sm); color: var(--ink-soft); }
   .next-list :global(.next-name) { font-family: var(--font-heading); font-weight: 600; font-size: var(--text-md); }
   .next-list :global(.next-meta) { font-size: var(--text-sm); }
-  .results-divider { border: 0; border-top: 1px solid var(--rule); margin: var(--s12) 0 0; }
-  .view-results :global(.ad-slot) { margin-top: var(--s12); margin-bottom: var(--s4); }
 
   /* Pause and help sheets */
   .sheet {
@@ -247,6 +257,17 @@ const config = {
   .help-steps { padding-left: var(--s6); }
   .help-controls { color: var(--ink-soft); }
 
+  /* Ad break: label and close on top, then the ad, with 48px of space above
+     and below it so a thumb aiming for close or Continue can't land on the ad. */
+  .ad-break { width: min(26rem, calc(100% - 2 * var(--s4))); }
+  .ad-break-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s12); }
+  .ad-break-head .ad-slot-label { margin: 0; }
+  .ad-break-close {
+    display: grid; place-items: center; width: var(--tap); height: var(--tap);
+    border: 1px solid var(--rule); border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer;
+  }
+  .ad-break-slot { margin: 0; }
+  .ad-break-continue { margin-top: var(--s12); }
   /* Stand-in notice while a game is still being built. */
   .stand-in {
     margin: var(--s3) var(--s4) 0; padding: var(--s2) var(--s3);

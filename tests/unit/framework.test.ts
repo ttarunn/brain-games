@@ -302,3 +302,20 @@ describe('RoundController', () => {
     expect(r.controller.state).toBe('error');
   });
 });
+
+// ---------------------------------------------------------------- ad break schedule
+import { breakDue } from '../../src/scripts/ad-break';
+
+describe('ad break schedule', () => {
+  const config = { enabled: true, minCompletedRounds: 2, everyCompletedRounds: 2 } as const;
+  it('never before the second completed round of a visit, then at most every second round', () => {
+    expect(breakDue(0, -Infinity, config)).toBe(false);
+    expect(breakDue(1, -Infinity, config)).toBe(false);
+    expect(breakDue(2, -Infinity, config)).toBe(true);
+    expect(breakDue(3, 2, config)).toBe(false);
+    expect(breakDue(4, 2, config)).toBe(true);
+  });
+  it('can be switched off', () => {
+    expect(breakDue(10, -Infinity, { ...config, enabled: false })).toBe(false);
+  });
+});

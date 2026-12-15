@@ -4,7 +4,7 @@
 // the label, grey frame, 48px margins and reserved height stay.
 //
 // Rules this component enforces (see "Ad separation rules"):
-// - Always labelled in the page's language, above the ad.
+// - Always labelled "Advertisement" (with the Hindi word on Hindi pages), above the ad.
 // - Grey frame that no game card, button or navigation uses.
 // - Fixed reserved height, so content never shifts under a finger.
 // - Hidden by CSS whenever a round is playing or paused (base.css).
@@ -13,11 +13,10 @@ import { useTranslations } from '../i18n/t';
 
 interface Props {
   locale: Locale;
-  /** Stable name for reporting, e.g. "home-mid", "game-results". */
+  /** Stable name for reporting, e.g. "home-mid", "library-memory". */
   slot: string;
   /** Reserved height of the ad itself, in px. */
   height?: 100 | 250 | 280;
-  /** Results slots start hidden and are revealed by the game shell. */
   hidden?: boolean;
 }
 const { locale, slot, height = 250, hidden = false } = Astro.props;

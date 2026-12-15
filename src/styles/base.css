@@ -110,6 +110,11 @@ main { padding-bottom: var(--s12); }
   background: var(--ad-surface);
   border: 1px dashed var(--ad-label);
   border-radius: var(--radius-sm);
+  /* Whatever loads inside can never spill over buttons, focus rings,
+     instructions or results: it is clipped to this box. */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   contain: layout paint;
 }
 .ad-slot-label {
@@ -117,7 +122,7 @@ main { padding-bottom: var(--s12); }
   font-size: var(--text-sm); color: var(--ad-label);
 }
 .ad-slot-frame {
-  display: grid; place-items: center;
+  display: grid; place-items: center; overflow: hidden; max-width: 100%;
   color: var(--ad-label); font-size: var(--text-sm);
 }
 /* While a round is active (or paused) no ad is shown or loaded. */

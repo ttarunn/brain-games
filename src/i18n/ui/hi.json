@@ -173,8 +173,10 @@
     "leaveResults": "शुरुआत पर लौटें"
   },
   "ad": {
-    "label": "विज्ञापन",
-    "placeholder": "विज्ञापन की जगह"
+    "label": "विज्ञापन / Advertisement",
+    "placeholder": "विज्ञापन की जगह",
+    "continue": "खेलना जारी रखें",
+    "closeBreak": "विज्ञापन बंद करें और आगे बढ़ें"
   },
   "data": {
     "clear": "इस फ़ोन पर सेव डेटा मिटाएँ",

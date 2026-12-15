@@ -86,7 +86,8 @@ test('a clean round levels up, explains why, and the next round is harder', asyn
   await expect(page.locator('[data-score]')).toHaveText('5 of 5');
   await expect(page.locator('[data-went-well]')).toHaveText('You made all 5 targets without a hint.');
   await expect(page.locator('[data-tip]')).toHaveText('Next round: level 2 adds × and a fourth card.');
-  await expect(page.locator('[data-ad-slot="game-results"]')).toBeVisible();
+  // Results are never covered or accompanied by an ad.
+  expect(await page.locator('[data-game-shell] .ad-slot:visible').count()).toBe(0);
   await expect(page.locator('[data-next-list] a')).toHaveCount(3);
 
   await page.locator('[data-play-again]').click();

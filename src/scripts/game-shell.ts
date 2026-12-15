@@ -5,9 +5,10 @@
 //   · completion (results) · replay · next-game choice.
 //
 // Ads can never appear during a round: <html data-game-state> is "playing" or
-// "paused" during a round and base.css hides every .ad-slot in those states;
-// the results ad is only revealed in the results state; and the stage covers
-// the screen with the rest of the page made inert.
+// "paused" during a round and base.css hides every .ad-slot in those states,
+// and the stage covers the screen with the rest of the page made inert.
+// The only ad between games is the optional break (./ad-break.ts), shown
+// after the player chooses Play again or a next game from the results.
 import { registrationFor } from '../games/registry';
 import { RoundController, type RoundState } from '../games/framework/round';
 import { createProgressStore } from '../games/framework/progress';
@@ -15,6 +16,7 @@ import { createFormatters, createTranslator, type Messages } from '../games/fram
 import { pickNextGames, type NextCandidate } from '../games/framework/next-games';
 import type { GameMeta } from '../games/framework/types';
 import { gameSettings, getPrefs, prefersReducedMotion, setPrefs } from './prefs';
+import { withAdBreak } from './ad-break';
 
 interface ShellConfig {
   locale: string;
@@ -38,7 +40,7 @@ export function initGameShell(shell: HTMLElement): RoundController | undefined {
   const soundBtn = $<HTMLButtonElement>('[data-sound]');
   const pauseDialog = $<HTMLDialogElement>('[data-pause-dialog]');
   const helpDialog = $<HTMLDialogElement>('[data-help-dialog]');
-  const resultsAd = shell.querySelector<HTMLElement>('[data-ad-slot="game-results"]');
+  const breakDialog = shell.querySelector<HTMLDialogElement>('[data-ad-break]');
   const errorHeading = $<HTMLElement>('[data-error] h3');
 
   const registration = registrationFor(config.meta.id);
@@ -66,7 +68,6 @@ export function initGameShell(shell: HTMLElement): RoundController | undefined {
     shell.dataset.state = state;
     const round = state === 'playing' || state === 'paused';
     document.documentElement.dataset.gameState = round ? state : state === 'results' ? 'results' : 'idle';
-    if (resultsAd) resultsAd.hidden = state !== 'results';
     if (round) isolate();
     else release();
 
@@ -145,9 +146,10 @@ export function initGameShell(shell: HTMLElement): RoundController | undefined {
       dd.parentElement!.hidden = !text;
     }
     renderNext();
-    const heading = $<HTMLElement>('[data-results-title]');
-    heading.focus();
-    heading.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    // Scroll the whole game area into view (its scroll-margin clears the sticky
+    // header, so the emblem and score are never hidden), then focus the heading.
+    shell.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    $<HTMLElement>('[data-results-title]').focus({ preventScroll: true });
   }
 
   function renderNext(): void {
@@ -168,7 +170,13 @@ export function initGameShell(shell: HTMLElement): RoundController | undefined {
       a.href = c.url;
       a.className = `next-card skill-${c.skill}`;
       a.dataset.nextGame = c.id;
-      a.addEventListener('click', () => controller.selectNext(c.id, slot, i + 1));
+      a.addEventListener('click', (e) => {
+        controller.selectNext(c.id, slot, i + 1);
+        // Let "open in new tab" and similar work normally.
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        withAdBreak(breakDialog, controller.summary?.roundsThisVisit ?? 0, () => window.location.assign(c.url));
+      });
       const parts: [string, string][] = [
         ['next-why', slotLabel[slot]],
         ['next-name', c.name],
@@ -189,7 +197,8 @@ export function initGameShell(shell: HTMLElement): RoundController | undefined {
   const on = (sel: string, fn: () => void) => $<HTMLButtonElement>(sel).addEventListener('click', fn);
   on('[data-play]', () => void controller.start());
   on('[data-retry]', () => void controller.start());
-  on('[data-play-again]', () => void controller.start());
+  on('[data-play-again]', () =>
+    withAdBreak(breakDialog, controller.summary?.roundsThisVisit ?? 0, () => void controller.start()));
   on('[data-pause]', () => controller.pause());
   on('[data-resume]', () => controller.resume());
   on('[data-restart]', () => void controller.restart());

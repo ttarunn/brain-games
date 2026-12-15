@@ -35,16 +35,19 @@ async function finishPracticeRound(page: Page) {
   await expect(shell).toHaveAttribute('data-state', 'results');
 }
 
-/** Collect framework events (the bg:game-event CustomEvent) from page load. */
+/** Collect framework events (the bg:game-event CustomEvent) in Node, so they survive navigation. */
 async function collectEvents(page: Page) {
+  const events: { name: string; gameId: string; sessionId: string; data: Record<string, unknown> }[] = [];
+  await page.exposeFunction('__reportGameEvent', (e: (typeof events)[number]) => events.push(e));
   await page.addInitScript(() => {
-    (window as unknown as { __events: unknown[] }).__events = [];
     window.addEventListener('bg:game-event', (e) => {
-      (window as unknown as { __events: unknown[] }).__events.push((e as CustomEvent).detail);
+      (window as unknown as { __reportGameEvent: (d: unknown) => void }).__reportGameEvent((e as CustomEvent).detail);
     });
   });
-  return async () =>
-    page.evaluate(() => (window as unknown as { __events: { name: string; gameId: string; sessionId: string; data: Record<string, unknown> }[] }).__events);
+  return async () => {
+    await page.waitForTimeout(50);
+    return events;
+  };
 }
 
 test('landing page offers both languages', async ({ page }) => {
@@ -58,7 +61,7 @@ for (const lang of ['hi', 'en']) {
     await page.goto(`/${lang}/`);
     await expect(page.locator('h1')).toBeVisible();
     const ad = page.locator('.ad-slot').first();
-    await expect(ad.locator('.ad-slot-label')).toHaveText(lang === 'hi' ? 'विज्ञापन' : 'Advertisement');
+    await expect(ad.locator('.ad-slot-label')).toHaveText(lang === 'hi' ? 'विज्ञापन / Advertisement' : 'Advertisement');
     // The featured game (with its Play link) comes before the first ad.
     const playBox = await page.locator('.featured .btn').boundingBox();
     const adBox = await ad.boundingBox();
@@ -136,24 +139,24 @@ test('game round: no ads while playing, pause works, results show replay, next g
 
   const next = page.locator('[data-next-list] a');
   await expect(next).toHaveCount(3);
-  const resultsAd = page.locator('[data-ad-slot="game-results"]');
-  await expect(resultsAd).toBeVisible();
-  // At least 48px between the last next-game card and the ad.
-  const lastCard = await next.last().boundingBox();
-  const adBox = await resultsAd.boundingBox();
-  expect(adBox!.y - (lastCard!.y + lastCard!.height)).toBeGreaterThanOrEqual(48);
+  // No ad on the results screen; the first round of a visit never gets a break.
+  expect(await page.locator('[data-game-shell] .ad-slot:visible').count()).toBe(0);
   expect(await axe(page)).toEqual([]);
 
-  // Play again: ads disappear again for the new round.
+  // Play again: no break yet (only one round completed this visit).
   await page.locator('[data-play-again]').click();
+  await expect(page.locator('[data-ad-break]')).toBeHidden();
   await expect(shell).toHaveAttribute('data-state', 'playing');
   expect(await visibleAds(page)).toBe(0);
   await finishPracticeRound(page);
   await expect(page.locator('[data-best]')).toHaveText(/Your best: 6|A new personal best/);
 
-  // The next-game choice is a real link the player chooses.
+  // The next-game choice is a real link the player chooses. After two
+  // completed rounds an optional break may come first, with Continue.
   const href = await next.first().getAttribute('href');
   await next.first().click();
+  await expect(page.locator('[data-ad-break]')).toBeVisible();
+  await page.locator('[data-break-continue]').click();
   await expect(page).toHaveURL(new RegExp(`${href}$`));
 });
 
@@ -247,11 +250,8 @@ test('events: started, abandoned (restart and exit), completed, next game, sessi
   // Choosing a next game reports the choice, then ends the session.
   const link = page.locator('[data-next-list] a').first();
   const to = await link.getAttribute('data-next-game');
-  await page.evaluate(() => {
-    // Keep the page so the events can be read: stop the navigation.
-    document.querySelector('[data-next-list] a')!.addEventListener('click', (e) => e.preventDefault());
-  });
   await link.click();
+  await expect(page).toHaveURL(new RegExp(`/${to}/$`));
   const after = await events();
   expect(after.slice(-2).map((e) => e.name)).toEqual(['next_game_selected', 'session_ended']);
   expect(after.at(-2)!.data).toMatchObject({ toGameId: to, position: 1 });
